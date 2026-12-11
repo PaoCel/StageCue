@@ -1,0 +1,736 @@
+{
+  "schemaVersion": 1,
+  "title": "Voci del Natale",
+  "eventDate": "2026-12-11",
+  "venue": "Cappella del Tempio, Roma",
+  "doors": "19:00",
+  "start": "19:30",
+  "mediaRootHint": "REGIA 11-12 FINALE",
+  "settings": {
+    "masterGain": 0.7,
+    "outputAspectRatio": "16:9",
+    "startBlack": true,
+    "audioRoute": "systemDefault"
+  },
+  "cues": [
+    {
+      "id": "P010",
+      "section": "Accoglienza",
+      "title": "Loop accoglienza",
+      "trigger": "Apertura porte, ore 19:00.",
+      "stopHint": "Luana al pulpito: nero.",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "video",
+        "endPolicy": "loop",
+        "gain": 0.35,
+        "transitionSeconds": 0,
+        "file": "P010_loop-accoglienza_4min47_RIPETERE.mp4",
+        "durationHintSeconds": 287
+      },
+      "audio": []
+    },
+    {
+      "id": "P015",
+      "section": "Accoglienza",
+      "title": "Cartello di benvenuto di riserva",
+      "trigger": "Se il loop non parte o serve un fermo immagine.",
+      "stopHint": "Benvenuto di Luana.",
+      "enabled": false,
+      "availability": "reserve",
+      "notes": "",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P015_cartello-benvenuto_fisso.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "B015",
+      "section": "Accoglienza",
+      "title": "Nero — benvenuto e preghiera",
+      "trigger": "Luana va al pulpito per il benvenuto.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Cue nero aggiunto per rendere esplicito il passaggio previsto dal copione; confermare in prova.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": []
+    },
+    {
+      "id": "P020",
+      "section": "Preludio",
+      "title": "Alberi e presepi",
+      "trigger": "Attacco di Natal Natal.",
+      "stopHint": "Fine video o brano.",
+      "enabled": false,
+      "availability": "optional",
+      "notes": "",
+      "visual": {
+        "action": "video",
+        "endPolicy": "black",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "FACOLTATIVI (solo se confermati)/P020_OPZ_preludio-alberi_DA-CONFERMARE.mp4",
+        "durationHintSeconds": 140
+      },
+      "audio": []
+    },
+    {
+      "id": "P030",
+      "section": "1 · Longfellow",
+      "title": "Incendio nella stanza",
+      "trigger": "Si voltò. Vide il fuoco.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "proposal",
+      "notes": "Immagine IA, default documentato: usare.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "black",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P030_incendio-stanza-candela.mp4",
+        "durationHintSeconds": 14
+      },
+      "audio": []
+    },
+    {
+      "id": "P040",
+      "section": "1 · Longfellow",
+      "title": "Guerra civile 1863",
+      "trigger": "Dio — se esisteva — sembrava lontano.",
+      "stopHint": "Al più tardi: Le campane cominciarono a suonare.",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Suoni già bassi nel file; non alzare.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "black",
+        "gain": 1,
+        "transitionSeconds": 0,
+        "file": "P040_guerra-civile-1863_con-suoni.mp4",
+        "durationHintSeconds": 47
+      },
+      "audio": []
+    },
+    {
+      "id": "B040",
+      "section": "1 · Longfellow",
+      "title": "Nero — campane",
+      "trigger": "Le campane cominciarono a suonare. (Se P050 è abilitato, avviare direttamente P050: saltare B040.)",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Cue nero aggiunto per rendere esplicito il passaggio previsto dal copione; confermare in prova.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": []
+    },
+    {
+      "id": "P050",
+      "section": "1 · Longfellow",
+      "title": "Campane mute",
+      "trigger": "Le campane cominciarono a suonare.",
+      "stopHint": "Si spengono le luci sulla diapositiva vivente.",
+      "enabled": false,
+      "availability": "optional",
+      "notes": "Campane suonate dal vivo. Se abilitato disabilitare B040.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "black",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "FACOLTATIVI (solo se confermati)/P050_campane_video-muto.mp4",
+        "durationHintSeconds": 124
+      },
+      "audio": []
+    },
+    {
+      "id": "B050",
+      "section": "1 · Longfellow",
+      "title": "Nero — fine campane",
+      "trigger": "Si spengono le luci sulla diapositiva vivente.",
+      "stopHint": "",
+      "enabled": false,
+      "availability": "optional",
+      "notes": "Abilitare insieme a P050, se utilizzato.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": []
+    },
+    {
+      "id": "P060",
+      "section": "2 · La valigia di cartone",
+      "title": "Stazione 1938",
+      "trigger": "La bambina con la valigia arriva al centro, PRIMA che Francesca parli.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Francesca inizia dopo il fischio. Gain iniziale suggerito, da provare.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "black",
+        "gain": 0.75,
+        "transitionSeconds": 0,
+        "file": "P060_stazione-1938_con-suoni.mp4",
+        "durationHintSeconds": 30
+      },
+      "audio": []
+    },
+    {
+      "id": "P070",
+      "section": "3 · Sogni di Natale",
+      "title": "Campo militare innevato",
+      "trigger": "Entrano i due soldati / titolo della storia.",
+      "stopHint": "Un giovane soldato si fermò per un attimo…",
+      "enabled": true,
+      "availability": "proposal",
+      "notes": "Foto senza filo spinato; default usare.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "black",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P070_campo-militare-innevato_PROPOSTA.mp4",
+        "durationHintSeconds": 75
+      },
+      "audio": []
+    },
+    {
+      "id": "P080",
+      "section": "3 · Sogni di Natale",
+      "title": "Casa anni 40",
+      "trigger": "Un giovane soldato si fermò per un attimo, osservando il cielo…",
+      "stopHint": "…nei luoghi più lontani dalla propria casa.",
+      "enabled": true,
+      "availability": "proposal",
+      "notes": "Foto 1942, default usare. Verificare hold vs dissolvenza finale del media.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "hold",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P080_casa-famiglia-anni40.mp4",
+        "durationHintSeconds": 170
+      },
+      "audio": []
+    },
+    {
+      "id": "P090",
+      "section": "3 · I’ll Be Home for Christmas",
+      "title": "Camino acceso",
+      "trigger": "…nei luoghi più lontani dalla propria casa. (Intro del brano)",
+      "stopHint": "Fine del brano, P100.",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P090_camino-acceso.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "P100",
+      "section": "3 · I’ll Be Home for Christmas",
+      "title": "Auguri dei missionari",
+      "trigger": "Ultimo accordo / applauso di I’ll Be Home for Christmas.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Sorpresa: non mostrare prima; verificare durata reale e versione finale. Backup solo su scelta esplicita.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "black",
+        "gain": 1,
+        "transitionSeconds": 0,
+        "file": "P100_video-missionari.mp4",
+        "durationHintSeconds": 109,
+        "backupFile": "P100_video-missionari_v2_SENZA-LIPSYNC_backup.mp4"
+      },
+      "audio": []
+    },
+    {
+      "id": "P110",
+      "section": "Re Magi",
+      "title": "Stella dei Magi",
+      "trigger": "Attacco della musica, entrano i Re Magi.",
+      "stopHint": "Re Magi e bambini escono dalla sala.",
+      "enabled": false,
+      "availability": "optional",
+      "notes": "",
+      "visual": {
+        "action": "video",
+        "endPolicy": "black",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "FACOLTATIVI (solo se confermati)/P110_OPZ_stella_magi_DA-CONFERMARE.mp4",
+        "durationHintSeconds": 240
+      },
+      "audio": []
+    },
+    {
+      "id": "B110",
+      "section": "Re Magi",
+      "title": "Nero — uscita dei Magi",
+      "trigger": "Re Magi e bambini escono dalla sala.",
+      "stopHint": "",
+      "enabled": false,
+      "availability": "optional",
+      "notes": "Abilitare insieme a P110 se utilizzato.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": []
+    },
+    {
+      "id": "P120",
+      "section": "4 · Pionieri 1847",
+      "title": "Lago Salato innevato",
+      "trigger": "Titolo della storia, luce su Eva, prima di La Valle del Lago Salato era coperta…",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "proposal",
+      "notes": "Immagine IA, default usare.",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P120_lago-salato-innevato.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "P130",
+      "section": "4 · Pionieri 1847",
+      "title": "Campo pionieri nella neve",
+      "trigger": "Molti di loro, emigrati dall’Inghilterra e da altre regioni europee…",
+      "stopHint": "Gli uomini tagliavano legna…",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Verificare hold vs nero in coda.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "hold",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P130_campo-pionieri-neve-tende.mp4",
+        "durationHintSeconds": 100
+      },
+      "audio": []
+    },
+    {
+      "id": "P140",
+      "section": "4 · Pionieri 1847",
+      "title": "Taglialegna",
+      "trigger": "La giornata cominciò con il lavoro… Gli uomini tagliavano legna.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Verificare hold vs nero in coda.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "hold",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P140_taglialegna.mp4",
+        "durationHintSeconds": 60
+      },
+      "audio": []
+    },
+    {
+      "id": "P150",
+      "section": "4 · Pionieri 1847",
+      "title": "Bambini attorno al fuoco",
+      "trigger": "…la neve diventava campo di gioco per i bambini.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "proposal",
+      "notes": "Immagine IA, default usare.",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P150_bambini-attorno-al-fuoco.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "B150",
+      "section": "4 · Pionieri 1847",
+      "title": "Nero — coro",
+      "trigger": "Si spengono le luci su Eva e si accendono sul coro.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Cue nero aggiunto per rendere esplicito il passaggio previsto dal copione; confermare in prova.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": []
+    },
+    {
+      "id": "P160",
+      "section": "5 · Maria",
+      "title": "Annunciazione",
+      "trigger": "Occhio di bue su Maria, prima di Non ero pronta.",
+      "stopHint": "Attacco di Stanotte sei mio.",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P160_annunciazione-senza-Maria.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "P170",
+      "section": "5 · Maria",
+      "title": "Pianto del bambino",
+      "trigger": "E poi il silenzio fu spezzato da un pianto fragile.",
+      "stopHint": "Se necessario fermare entro Così umano da farmi tremare.",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "keep",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": [
+        {
+          "channel": "effect",
+          "action": "play",
+          "file": "P170_pianto-bambino.mp3",
+          "gain": 0.6,
+          "durationHintSeconds": 9,
+          "loop": false,
+          "fadeSeconds": 0
+        }
+      ]
+    },
+    {
+      "id": "B160",
+      "section": "5 · Maria",
+      "title": "Nero — Stanotte sei mio",
+      "trigger": "Attacco di Stanotte sei mio.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Cue nero aggiunto per rendere esplicito il passaggio previsto dal copione; confermare in prova.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": [
+        {
+          "channel": "effect",
+          "action": "stop",
+          "fadeSeconds": 0
+        }
+      ]
+    },
+    {
+      "id": "P180",
+      "section": "6 · Tregua 1914",
+      "title": "Musica da confermare",
+      "trigger": "Silent night, Holy night… dopo il canto dal fondo.",
+      "stopHint": "",
+      "enabled": false,
+      "availability": "placeholder",
+      "notes": "Nessun file in v3. Musica dal vivo o niente. Non attivabile finché non viene fornito e configurato un media valido.",
+      "visual": {
+        "action": "keep",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": []
+    },
+    {
+      "id": "P190",
+      "section": "6 · Tregua 1914",
+      "title": "Tregua di Natale 1914",
+      "trigger": "Una lanterna si sollevò. Poi un’altra.",
+      "stopHint": "…che aveva osato cantare Silent Night. Luce sul coro.",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Verificare hold vs nero in coda.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "hold",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P190_tregua-1914_foto-epoca.mp4",
+        "durationHintSeconds": 110
+      },
+      "audio": []
+    },
+    {
+      "id": "B190",
+      "section": "6 · Tregua 1914",
+      "title": "Nero — fine racconto",
+      "trigger": "Luce sul coro, fine del racconto di Giovanni.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Cue nero aggiunto per rendere esplicito il passaggio previsto dal copione; confermare in prova.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": []
+    },
+    {
+      "id": "P205",
+      "section": "Finale · Nato è Gesù",
+      "title": "Nato è Gesù — strofa 1",
+      "trigger": "Attacco dell’inno, prima strofa.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P205_nato-e-gesu_strofa-1.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "P206",
+      "section": "Finale · Nato è Gesù",
+      "title": "Nato è Gesù — strofa 2",
+      "trigger": "Inizio seconda strofa.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P206_nato-e-gesu_strofa-2.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "B206",
+      "section": "Finale · Nato è Gesù",
+      "title": "Nero — terza strofa solo coro",
+      "trigger": "Fine seconda strofa, prima della terza.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Cue nero aggiunto per rendere esplicito il passaggio previsto dal copione; confermare in prova.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": []
+    },
+    {
+      "id": "P210",
+      "section": "Finale · Venite fedeli",
+      "title": "Base musicale su nero",
+      "trigger": "Inizia la base della melodia di Venite fedeli.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "proposal",
+      "notes": "Base sintetica in Sol maggiore: verificare con pianista. Default v3: usare solo se non disponibile alternativa e dopo prova; disabilitare se dal vivo.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": [
+        {
+          "channel": "music",
+          "action": "play",
+          "file": "P210_base-musicale-venite-fedeli_PROPOSTA.mp3",
+          "gain": 1,
+          "durationHintSeconds": 154,
+          "loop": false,
+          "fadeSeconds": 0
+        }
+      ]
+    },
+    {
+      "id": "P211",
+      "section": "Finale · Venite fedeli",
+      "title": "Venite fedeli — strofa 1",
+      "trigger": "Inizio strofa 1 (dopo l’intro della base o musica dal vivo).",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P211_venite-fedeli_strofa-1.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "P212",
+      "section": "Finale · Venite fedeli",
+      "title": "Venite fedeli — strofa 2",
+      "trigger": "Inizio strofa 2.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P212_venite-fedeli_strofa-2.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "P213",
+      "section": "Finale · Venite fedeli",
+      "title": "Venite fedeli — strofa 3",
+      "trigger": "Inizio strofa 3.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P213_venite-fedeli_strofa-3.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "B213",
+      "section": "Finale · Venite fedeli",
+      "title": "Nero — fine canto",
+      "trigger": "Fine terza strofa, prima della preghiera.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Cue nero aggiunto per rendere esplicito il passaggio previsto dal copione; confermare in prova.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": [
+        {
+          "channel": "music",
+          "action": "fadeOut",
+          "fadeSeconds": 0.5
+        }
+      ]
+    },
+    {
+      "id": "P220",
+      "section": "Chiusura",
+      "title": "Grazie… Buon Natale",
+      "trigger": "Dopo l’Amen della preghiera di chiusura.",
+      "stopHint": "Fine serata; resta fisso.",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P220_chiusura_buon-natale.png"
+      },
+      "audio": []
+    }
+  ],
+  "operatorDecisions": [
+    {
+      "id": "D1",
+      "description": "P210: confermare base musicale con pianista; disabilitare se dal vivo.",
+      "status": "unconfirmed"
+    },
+    {
+      "id": "D2",
+      "description": "P020/P050/P110: default esclusi. Se P050 abilitato, escludere B040 e abilitare B050; se P110 abilitato, abilitare B110.",
+      "status": "unconfirmed"
+    },
+    {
+      "id": "D3",
+      "description": "P180: nessun file; non eseguire.",
+      "status": "unconfirmed"
+    },
+    {
+      "id": "D4",
+      "description": "P030/P070/P080/P120/P150: default usare; verificare approvazione dopo prova.",
+      "status": "unconfirmed"
+    },
+    {
+      "id": "D5",
+      "description": "P080/P130/P140/P190: verificare ultimo frame reale; fonte dice hold ma anche nero in coda.",
+      "status": "unconfirmed"
+    },
+    {
+      "id": "D6",
+      "description": "P100: verificare file finale e durata; backup senza lipsync disponibile.",
+      "status": "unconfirmed"
+    },
+    {
+      "id": "D7",
+      "description": "Verificare audio dal vivo, P160 stop e P220 fisso; default come v3.",
+      "status": "unconfirmed"
+    }
+  ]
+}

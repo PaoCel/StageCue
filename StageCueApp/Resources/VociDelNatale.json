@@ -1,0 +1,1825 @@
+{
+  "schemaVersion": 2,
+  "title": "Voci del Natale",
+  "eventDate": "2026-12-11",
+  "venue": "Cappella del Tempio, Roma",
+  "doors": "19:00",
+  "start": "19:30",
+  "mediaRootHint": "REGIA 11-12 FINALE",
+  "settings": {
+    "masterGain": 0.7,
+    "outputAspectRatio": "16:9",
+    "startBlack": true,
+    "audioRoute": "systemDefault"
+  },
+  "cues": [
+    {
+      "id": "P010",
+      "section": "Accoglienza",
+      "title": "Loop accoglienza",
+      "trigger": "Apertura porte, ore 19:00.",
+      "stopHint": "Luana al pulpito: nero.",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "video",
+        "endPolicy": "loop",
+        "gain": 0.35,
+        "transitionSeconds": 0,
+        "file": "P010_loop-accoglienza_4min47_RIPETERE.mp4",
+        "durationHintSeconds": 287
+      },
+      "audio": []
+    },
+    {
+      "id": "P015",
+      "section": "Accoglienza",
+      "title": "Cartello di benvenuto di riserva",
+      "trigger": "Se il loop non parte o serve un fermo immagine.",
+      "stopHint": "Benvenuto di Luana.",
+      "enabled": false,
+      "availability": "reserve",
+      "notes": "",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P015_cartello-benvenuto_fisso.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "B015",
+      "section": "Accoglienza",
+      "title": "Nero — benvenuto e preghiera",
+      "trigger": "Luana va al pulpito per il benvenuto.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Cue nero aggiunto per rendere esplicito il passaggio previsto dal copione; confermare in prova.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": []
+    },
+    {
+      "id": "P020",
+      "section": "Preludio",
+      "title": "Alberi e presepi",
+      "trigger": "Attacco di Natal Natal.",
+      "stopHint": "Fine video o brano.",
+      "enabled": false,
+      "availability": "optional",
+      "notes": "",
+      "visual": {
+        "action": "video",
+        "endPolicy": "black",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "FACOLTATIVI (solo se confermati)/P020_OPZ_preludio-alberi_DA-CONFERMARE.mp4",
+        "durationHintSeconds": 140
+      },
+      "audio": []
+    },
+    {
+      "id": "P030",
+      "section": "1 · Longfellow",
+      "title": "Incendio nella stanza",
+      "trigger": "Si voltò. Vide il fuoco.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "proposal",
+      "notes": "Immagine IA, default documentato: usare.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "black",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P030_incendio-stanza-candela.mp4",
+        "durationHintSeconds": 14
+      },
+      "audio": []
+    },
+    {
+      "id": "P040",
+      "section": "1 · Longfellow",
+      "title": "Guerra civile 1863",
+      "trigger": "Dio — se esisteva — sembrava lontano.",
+      "stopHint": "Al più tardi: Le campane cominciarono a suonare.",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Suoni già bassi nel file; non alzare.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "black",
+        "gain": 1,
+        "transitionSeconds": 0,
+        "file": "P040_guerra-civile-1863_con-suoni.mp4",
+        "durationHintSeconds": 47
+      },
+      "audio": []
+    },
+    {
+      "id": "B040",
+      "section": "1 · Longfellow",
+      "title": "Nero — campane",
+      "trigger": "Le campane cominciarono a suonare. (Se P050 è abilitato, avviare direttamente P050: saltare B040.)",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Cue nero aggiunto per rendere esplicito il passaggio previsto dal copione; confermare in prova.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": []
+    },
+    {
+      "id": "P050",
+      "section": "1 · Longfellow",
+      "title": "Campane mute",
+      "trigger": "Le campane cominciarono a suonare.",
+      "stopHint": "Si spengono le luci sulla diapositiva vivente.",
+      "enabled": false,
+      "availability": "optional",
+      "notes": "Campane suonate dal vivo. Se abilitato disabilitare B040.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "black",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "FACOLTATIVI (solo se confermati)/P050_campane_video-muto.mp4",
+        "durationHintSeconds": 124
+      },
+      "audio": []
+    },
+    {
+      "id": "B050",
+      "section": "1 · Longfellow",
+      "title": "Nero — fine campane",
+      "trigger": "Si spengono le luci sulla diapositiva vivente.",
+      "stopHint": "",
+      "enabled": false,
+      "availability": "optional",
+      "notes": "Abilitare insieme a P050, se utilizzato.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": []
+    },
+    {
+      "id": "P060",
+      "section": "2 · La valigia di cartone",
+      "title": "Stazione 1938",
+      "trigger": "La bambina con la valigia arriva al centro, PRIMA che Francesca parli.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Francesca inizia dopo il fischio. Gain iniziale suggerito, da provare.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "black",
+        "gain": 0.75,
+        "transitionSeconds": 0,
+        "file": "P060_stazione-1938_con-suoni.mp4",
+        "durationHintSeconds": 30
+      },
+      "audio": []
+    },
+    {
+      "id": "P070",
+      "section": "3 · Sogni di Natale",
+      "title": "Campo militare innevato",
+      "trigger": "Entrano i due soldati / titolo della storia.",
+      "stopHint": "Un giovane soldato si fermò per un attimo…",
+      "enabled": true,
+      "availability": "proposal",
+      "notes": "Foto senza filo spinato; default usare.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "black",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P070_campo-militare-innevato_PROPOSTA.mp4",
+        "durationHintSeconds": 75
+      },
+      "audio": []
+    },
+    {
+      "id": "P080",
+      "section": "3 · Sogni di Natale",
+      "title": "Casa anni 40",
+      "trigger": "Un giovane soldato si fermò per un attimo, osservando il cielo…",
+      "stopHint": "…nei luoghi più lontani dalla propria casa.",
+      "enabled": true,
+      "availability": "proposal",
+      "notes": "Foto 1942, default usare. Verificare hold vs dissolvenza finale del media.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "hold",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P080_casa-famiglia-anni40.mp4",
+        "durationHintSeconds": 170
+      },
+      "audio": []
+    },
+    {
+      "id": "P090",
+      "section": "3 · I’ll Be Home for Christmas",
+      "title": "Camino acceso",
+      "trigger": "…nei luoghi più lontani dalla propria casa. (Intro del brano)",
+      "stopHint": "Fine del brano, P100.",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P090_camino-acceso.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "P100",
+      "section": "3 · I’ll Be Home for Christmas",
+      "title": "Auguri dei missionari",
+      "trigger": "Ultimo accordo / applauso di I’ll Be Home for Christmas.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Sorpresa: non mostrare prima; verificare durata reale e versione finale. Backup solo su scelta esplicita.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "black",
+        "gain": 1,
+        "transitionSeconds": 0,
+        "file": "P100_video-missionari.mp4",
+        "durationHintSeconds": 109,
+        "backupFile": "P100_video-missionari_v2_SENZA-LIPSYNC_backup.mp4"
+      },
+      "audio": []
+    },
+    {
+      "id": "P110",
+      "section": "Re Magi",
+      "title": "Stella dei Magi",
+      "trigger": "Attacco della musica, entrano i Re Magi.",
+      "stopHint": "Re Magi e bambini escono dalla sala.",
+      "enabled": false,
+      "availability": "optional",
+      "notes": "",
+      "visual": {
+        "action": "video",
+        "endPolicy": "black",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "FACOLTATIVI (solo se confermati)/P110_OPZ_stella_magi_DA-CONFERMARE.mp4",
+        "durationHintSeconds": 240
+      },
+      "audio": []
+    },
+    {
+      "id": "B110",
+      "section": "Re Magi",
+      "title": "Nero — uscita dei Magi",
+      "trigger": "Re Magi e bambini escono dalla sala.",
+      "stopHint": "",
+      "enabled": false,
+      "availability": "optional",
+      "notes": "Abilitare insieme a P110 se utilizzato.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": []
+    },
+    {
+      "id": "P120",
+      "section": "4 · Pionieri 1847",
+      "title": "Lago Salato innevato",
+      "trigger": "Titolo della storia, luce su Eva, prima di La Valle del Lago Salato era coperta…",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "proposal",
+      "notes": "Immagine IA, default usare.",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P120_lago-salato-innevato.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "P130",
+      "section": "4 · Pionieri 1847",
+      "title": "Campo pionieri nella neve",
+      "trigger": "Molti di loro, emigrati dall’Inghilterra e da altre regioni europee…",
+      "stopHint": "Gli uomini tagliavano legna…",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Verificare hold vs nero in coda.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "hold",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P130_campo-pionieri-neve-tende.mp4",
+        "durationHintSeconds": 100
+      },
+      "audio": []
+    },
+    {
+      "id": "P140",
+      "section": "4 · Pionieri 1847",
+      "title": "Taglialegna",
+      "trigger": "La giornata cominciò con il lavoro… Gli uomini tagliavano legna.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Verificare hold vs nero in coda.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "hold",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P140_taglialegna.mp4",
+        "durationHintSeconds": 60
+      },
+      "audio": []
+    },
+    {
+      "id": "P150",
+      "section": "4 · Pionieri 1847",
+      "title": "Bambini attorno al fuoco",
+      "trigger": "…la neve diventava campo di gioco per i bambini.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "proposal",
+      "notes": "Immagine IA, default usare.",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P150_bambini-attorno-al-fuoco.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "B150",
+      "section": "4 · Pionieri 1847",
+      "title": "Nero — coro",
+      "trigger": "Si spengono le luci su Eva e si accendono sul coro.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Cue nero aggiunto per rendere esplicito il passaggio previsto dal copione; confermare in prova.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": []
+    },
+    {
+      "id": "P160",
+      "section": "5 · Maria",
+      "title": "Annunciazione",
+      "trigger": "Occhio di bue su Maria, prima di Non ero pronta.",
+      "stopHint": "Attacco di Stanotte sei mio.",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P160_annunciazione-senza-Maria.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "P170",
+      "section": "5 · Maria",
+      "title": "Pianto del bambino",
+      "trigger": "E poi il silenzio fu spezzato da un pianto fragile.",
+      "stopHint": "Se necessario fermare entro Così umano da farmi tremare.",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "keep",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": [
+        {
+          "channel": "effect",
+          "action": "play",
+          "file": "P170_pianto-bambino.mp3",
+          "gain": 0.6,
+          "durationHintSeconds": 9,
+          "loop": false,
+          "fadeSeconds": 0
+        }
+      ]
+    },
+    {
+      "id": "B160",
+      "section": "5 · Maria",
+      "title": "Nero — Stanotte sei mio",
+      "trigger": "Attacco di Stanotte sei mio.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Cue nero aggiunto per rendere esplicito il passaggio previsto dal copione; confermare in prova.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": [
+        {
+          "channel": "effect",
+          "action": "stop",
+          "fadeSeconds": 0
+        }
+      ]
+    },
+    {
+      "id": "P180",
+      "section": "6 · Tregua 1914",
+      "title": "Musica da confermare",
+      "trigger": "Silent night, Holy night… dopo il canto dal fondo.",
+      "stopHint": "",
+      "enabled": false,
+      "availability": "placeholder",
+      "notes": "Nessun file in v3. Musica dal vivo o niente. Non attivabile finché non viene fornito e configurato un media valido.",
+      "visual": {
+        "action": "keep",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": []
+    },
+    {
+      "id": "P190",
+      "section": "6 · Tregua 1914",
+      "title": "Tregua di Natale 1914",
+      "trigger": "Una lanterna si sollevò. Poi un’altra.",
+      "stopHint": "…che aveva osato cantare Silent Night. Luce sul coro.",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Verificare hold vs nero in coda.",
+      "visual": {
+        "action": "video",
+        "endPolicy": "hold",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P190_tregua-1914_foto-epoca.mp4",
+        "durationHintSeconds": 110
+      },
+      "audio": []
+    },
+    {
+      "id": "B190",
+      "section": "6 · Tregua 1914",
+      "title": "Nero — fine racconto",
+      "trigger": "Luce sul coro, fine del racconto di Giovanni.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Cue nero aggiunto per rendere esplicito il passaggio previsto dal copione; confermare in prova.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": []
+    },
+    {
+      "id": "P205",
+      "section": "Finale · Nato è Gesù",
+      "title": "Nato è Gesù — strofa 1",
+      "trigger": "Attacco dell’inno, prima strofa.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P205_nato-e-gesu_strofa-1.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "P206",
+      "section": "Finale · Nato è Gesù",
+      "title": "Nato è Gesù — strofa 2",
+      "trigger": "Inizio seconda strofa.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P206_nato-e-gesu_strofa-2.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "B206",
+      "section": "Finale · Nato è Gesù",
+      "title": "Nero — terza strofa solo coro",
+      "trigger": "Fine seconda strofa, prima della terza.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Cue nero aggiunto per rendere esplicito il passaggio previsto dal copione; confermare in prova.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": []
+    },
+    {
+      "id": "P210",
+      "section": "Finale · Venite fedeli",
+      "title": "Base musicale su nero",
+      "trigger": "Inizia la base della melodia di Venite fedeli.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "proposal",
+      "notes": "Base sintetica in Sol maggiore: verificare con pianista. Default v3: usare solo se non disponibile alternativa e dopo prova; disabilitare se dal vivo.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": [
+        {
+          "channel": "music",
+          "action": "play",
+          "file": "P210_base-musicale-venite-fedeli_PROPOSTA.mp3",
+          "gain": 1,
+          "durationHintSeconds": 154,
+          "loop": false,
+          "fadeSeconds": 0
+        }
+      ]
+    },
+    {
+      "id": "P211",
+      "section": "Finale · Venite fedeli",
+      "title": "Venite fedeli — strofa 1",
+      "trigger": "Inizio strofa 1 (dopo l’intro della base o musica dal vivo).",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P211_venite-fedeli_strofa-1.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "P212",
+      "section": "Finale · Venite fedeli",
+      "title": "Venite fedeli — strofa 2",
+      "trigger": "Inizio strofa 2.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P212_venite-fedeli_strofa-2.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "P213",
+      "section": "Finale · Venite fedeli",
+      "title": "Venite fedeli — strofa 3",
+      "trigger": "Inizio strofa 3.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P213_venite-fedeli_strofa-3.png"
+      },
+      "audio": []
+    },
+    {
+      "id": "B213",
+      "section": "Finale · Venite fedeli",
+      "title": "Nero — fine canto",
+      "trigger": "Fine terza strofa, prima della preghiera.",
+      "stopHint": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Cue nero aggiunto per rendere esplicito il passaggio previsto dal copione; confermare in prova.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": [
+        {
+          "channel": "music",
+          "action": "fadeOut",
+          "fadeSeconds": 0.5
+        }
+      ]
+    },
+    {
+      "id": "P220",
+      "section": "Chiusura",
+      "title": "Grazie… Buon Natale",
+      "trigger": "Dopo l’Amen della preghiera di chiusura.",
+      "stopHint": "Fine serata; resta fisso.",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "",
+      "visual": {
+        "action": "image",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0,
+        "file": "P220_chiusura_buon-natale.png"
+      },
+      "audio": []
+    }
+  ],
+  "operatorDecisions": [
+    {
+      "id": "D1",
+      "description": "P210: confermare base musicale con pianista; disabilitare se dal vivo.",
+      "status": "unconfirmed"
+    },
+    {
+      "id": "D2",
+      "description": "P020/P050/P110: default esclusi. Se P050 abilitato, escludere B040 e abilitare B050; se P110 abilitato, abilitare B110.",
+      "status": "unconfirmed"
+    },
+    {
+      "id": "D3",
+      "description": "P180: nessun file; non eseguire.",
+      "status": "unconfirmed"
+    },
+    {
+      "id": "D4",
+      "description": "P030/P070/P080/P120/P150: default usare; verificare approvazione dopo prova.",
+      "status": "unconfirmed"
+    },
+    {
+      "id": "D5",
+      "description": "P080/P130/P140/P190: verificare ultimo frame reale; fonte dice hold ma anche nero in coda.",
+      "status": "unconfirmed"
+    },
+    {
+      "id": "D6",
+      "description": "P100: verificare file finale e durata; backup senza lipsync disponibile.",
+      "status": "unconfirmed"
+    },
+    {
+      "id": "D7",
+      "description": "Verificare audio dal vivo, P160 stop e P220 fisso; default come v3.",
+      "status": "unconfirmed"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "S01",
+      "title": "Accoglienza",
+      "description": "Pubblico in arrivo. Loop sullo schermo per mezz'ora, dalle porte alle 19:30.",
+      "indicativeTime": "19:00",
+      "estimatedDurationSeconds": 1800,
+      "durationNote": "Mezz'ora, 19:00–19:30. Il tecnico la chiama anche «idea della mamma».",
+      "artists": [],
+      "narrators": [],
+      "props": [],
+      "entrance": "",
+      "exit": "",
+      "lightingNotes": "",
+      "micNotes": "",
+      "effectsNotes": "",
+      "checklist": [
+        {
+          "id": "S01-loop",
+          "text": "P010 in ripetizione, volume basso.",
+          "needsConfirmation": false,
+          "assignee": null
+        },
+        {
+          "id": "S01-reserve",
+          "text": "P015 solo se il loop non parte o finisce prima.",
+          "needsConfirmation": false,
+          "assignee": null
+        }
+      ],
+      "startSignal": "Apertura porte, ore 19:00.",
+      "endSignal": "Luana va al pulpito per il benvenuto.",
+      "cueIDs": [
+        "P010",
+        "P015"
+      ],
+      "needsConfirmation": false,
+      "confirmationNote": "",
+      "sources": [
+        "copione tecnico v3"
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "Benvenuto e preghiera",
+      "description": "Benvenuto di Luana, membro del Palo, poi preghiera. Schermo nero.",
+      "indicativeTime": "19:30",
+      "estimatedDurationSeconds": null,
+      "durationNote": "Orario stimato 19:30. Durata non dichiarata: il tecnico mette il ballo successivo alle 19:35.",
+      "artists": [
+        "Luana"
+      ],
+      "narrators": [],
+      "props": [],
+      "entrance": "",
+      "exit": "",
+      "lightingNotes": "Nessun cue visivo oltre al nero.",
+      "micNotes": "",
+      "effectsNotes": "",
+      "checklist": [
+        {
+          "id": "S02-eyring",
+          "text": "Tema del benvenuto: tecnico v3 non ripete Eyring.",
+          "needsConfirmation": true,
+          "assignee": null
+        }
+      ],
+      "startSignal": "Luana va al pulpito.",
+      "endSignal": "Fine della preghiera.",
+      "cueIDs": [
+        "B015"
+      ],
+      "needsConfirmation": true,
+      "confirmationNote": "Il copione originale indica un benvenuto che prende spunto dal discorso di Anziano Eyring, «Come fare dei doni a Cristo». Il copione tecnico v3 dice solo benvenuto di Luana e preghiera. Da confermare.",
+      "sources": [
+        "copione tecnico v3",
+        "copione originale"
+      ]
+    },
+    {
+      "id": "S03",
+      "title": "Ingresso del coro e ballo «I saw three ships»",
+      "description": "Il coro entra dal fondo con lucine e va dietro il pulpito. Silvia chiude il corteo con una campana, la suona sul palco e parte il ballo. I giovani entrano dal fondo ballando.",
+      "indicativeTime": "19:35",
+      "estimatedDurationSeconds": 180,
+      "durationNote": "3 min, come il tecnico.",
+      "artists": [
+        "Coro",
+        "Silvia",
+        "Giovani"
+      ],
+      "narrators": [],
+      "props": [
+        {
+          "id": "S03-luci",
+          "name": "Lucine",
+          "phase": "prepare",
+          "notes": "In mano al coro.",
+          "needsConfirmation": false,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": "Coro"
+        },
+        {
+          "id": "S03-campana",
+          "name": "Campana",
+          "phase": "prepare",
+          "notes": "Silvia la suona una volta sul palco.",
+          "needsConfirmation": false,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": "Silvia"
+        }
+      ],
+      "entrance": "Coro dal fondo della sala. Silvia a chiusura del corteo. Giovani dal fondo, ballando.",
+      "exit": "",
+      "lightingNotes": "",
+      "micNotes": "",
+      "effectsNotes": "",
+      "checklist": [
+        {
+          "id": "S03-ordine",
+          "text": "Confermare ballo prima di Natal Natal.",
+          "needsConfirmation": true,
+          "assignee": null
+        }
+      ],
+      "startSignal": "Dopo la preghiera.",
+      "endSignal": "Fine del ballo.",
+      "cueIDs": [],
+      "needsConfirmation": true,
+      "confirmationNote": "Ordine: il tecnico v3 mette questo ballo (19:35) prima di «Natal Natal» (19:40). Il copione originale elenca «Natal Natal» prima del ballo. Qui si segue il tecnico v3.",
+      "sources": [
+        "copione tecnico v3",
+        "copione originale"
+      ]
+    },
+    {
+      "id": "S04",
+      "title": "Natal Natal",
+      "description": "Coro. Il video degli alberi è facoltativo: default spento, schermo nero.",
+      "indicativeTime": "19:40",
+      "estimatedDurationSeconds": 300,
+      "durationNote": "5 min.",
+      "artists": [
+        "Coro"
+      ],
+      "narrators": [],
+      "props": [],
+      "entrance": "",
+      "exit": "",
+      "lightingNotes": "",
+      "micNotes": "",
+      "effectsNotes": "",
+      "checklist": [
+        {
+          "id": "S04-p020",
+          "text": "P020 spento, salvo conferma.",
+          "needsConfirmation": true,
+          "assignee": null
+        }
+      ],
+      "startSignal": "Attacco di Natal Natal.",
+      "endSignal": "Fine del brano.",
+      "cueIDs": [
+        "P020"
+      ],
+      "needsConfirmation": true,
+      "confirmationNote": "P020 non è nel copione stampato. Default: non usarlo. Stesso dubbio di ordine del ballo precedente.",
+      "sources": [
+        "copione tecnico v3"
+      ]
+    },
+    {
+      "id": "S05",
+      "title": "Longfellow — Il suono delle campane",
+      "description": "Occhio di bue. Si monta la scrivania. Claudio dietro la scrivania. Sul fumo parte l'effetto. Sul «E ancora oggi…» preludio del pianoforte; il narratore fa un passo di lato e resta in scena. Poi le luci sulla diapositiva vivente si spengono.",
+      "indicativeTime": "19:45",
+      "estimatedDurationSeconds": 360,
+      "durationNote": "6 min.",
+      "artists": [
+        "Michele"
+      ],
+      "narrators": [
+        "Claudio"
+      ],
+      "props": [
+        {
+          "id": "S05-desk",
+          "name": "Scrivania",
+          "phase": "place",
+          "notes": "Sul palco.",
+          "needsConfirmation": false,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": null
+        },
+        {
+          "id": "S05-libri",
+          "name": "Libri",
+          "phase": "place",
+          "notes": "",
+          "needsConfirmation": false,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": null
+        },
+        {
+          "id": "S05-lampada",
+          "name": "Lampada",
+          "phase": "place",
+          "notes": "",
+          "needsConfirmation": false,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": null
+        },
+        {
+          "id": "S05-penna",
+          "name": "Penna e calamaio",
+          "phase": "place",
+          "notes": "",
+          "needsConfirmation": false,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": null
+        },
+        {
+          "id": "S05-fumo",
+          "name": "Macchina del fumo",
+          "phase": "prepare",
+          "notes": "Tecnico: su «L'odore acre del fumo».",
+          "needsConfirmation": true,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": null
+        },
+        {
+          "id": "S05-ghiaccio",
+          "name": "Ghiaccio secco",
+          "phase": "prepare",
+          "notes": "Solo nel copione originale, sullo stesso passaggio del fuoco.",
+          "needsConfirmation": true,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": null
+        }
+      ],
+      "entrance": "Il narratore si posiziona dietro la scrivania.",
+      "exit": "Passo di lato, resta in scena.",
+      "lightingNotes": "Un occhio di bue. A fine storia si spengono le luci sulla diapositiva vivente.",
+      "micNotes": "",
+      "effectsNotes": "Macchina del fumo nel tecnico. Ghiaccio secco nell'originale. Preludio pianoforte. Se P050 è spento, le campane le suona Michele all'organo.",
+      "checklist": [
+        {
+          "id": "S05-scrivania",
+          "text": "Scrivania, libri, lampada, penna e calamaio in scena.",
+          "needsConfirmation": false,
+          "assignee": null
+        },
+        {
+          "id": "S05-effetto",
+          "text": "Quale effetto sul fumo: macchina o ghiaccio secco.",
+          "needsConfirmation": true,
+          "assignee": null
+        },
+        {
+          "id": "S05-p050",
+          "text": "P050 spento di default.",
+          "needsConfirmation": true,
+          "assignee": null
+        }
+      ],
+      "startSignal": "Inizio del racconto di Claudio.",
+      "endSignal": "Si spengono le luci sulla diapositiva vivente.",
+      "cueIDs": [
+        "P030",
+        "P040",
+        "B040",
+        "P050",
+        "B050"
+      ],
+      "needsConfirmation": true,
+      "confirmationNote": "Fumo (tecnico) e ghiaccio secco (originale) non coincidono. P030 è proposta. P050 è facoltativo e spento: se si accende, spegnere B040 e accendere B050.",
+      "sources": [
+        "copione tecnico v3",
+        "copione originale"
+      ]
+    },
+    {
+      "id": "S06",
+      "title": "Campane il giorno di Natal",
+      "description": "Coro. Nessun cue: schermo nero. Nell'originale il coro entra sull'attacco del brano mentre il narratore sta ancora chiudendo.",
+      "indicativeTime": "19:51",
+      "estimatedDurationSeconds": null,
+      "durationNote": "Il tecnico non dà i minuti. L'orario successivo stampato è 19:54.",
+      "artists": [
+        "Coro"
+      ],
+      "narrators": [],
+      "props": [],
+      "entrance": "",
+      "exit": "",
+      "lightingNotes": "Luci sul coro, come chiusura della storia precedente.",
+      "micNotes": "",
+      "effectsNotes": "",
+      "checklist": [],
+      "startSignal": "Attacco del brano.",
+      "endSignal": "Fine del brano.",
+      "cueIDs": [],
+      "needsConfirmation": false,
+      "confirmationNote": "",
+      "sources": [
+        "copione tecnico v3",
+        "copione originale"
+      ]
+    },
+    {
+      "id": "S07",
+      "title": "Ballo «Deck the Hall»",
+      "description": "Entrata dalle porte laterali. L'ultima ragazza porta al centro una cesta con una bambola di pezza.",
+      "indicativeTime": "19:54",
+      "estimatedDurationSeconds": 240,
+      "durationNote": "4 min.",
+      "artists": [
+        "Giovani"
+      ],
+      "narrators": [],
+      "props": [
+        {
+          "id": "S07-cesta",
+          "name": "Cesta con bambola di pezza",
+          "phase": "place",
+          "notes": "Tecnico: l'ultima ragazza la porta al centro uscendo. Originale: la cesta è nascosta dietro l'albero e va in primo piano.",
+          "needsConfirmation": true,
+          "quantity": null,
+          "storageLocation": "Dietro l'albero, secondo l'originale.",
+          "assignee": "Ultima ragazza"
+        }
+      ],
+      "entrance": "Dalle porte laterali.",
+      "exit": "L'ultima ragazza esce di scena portando la cesta al centro.",
+      "lightingNotes": "",
+      "micNotes": "",
+      "effectsNotes": "",
+      "checklist": [
+        {
+          "id": "S07-cesta",
+          "text": "Cesta e bambola pronte. Posizione da confermare.",
+          "needsConfirmation": true,
+          "assignee": null
+        }
+      ],
+      "startSignal": "Attacco di Deck the Hall.",
+      "endSignal": "Fine del ballo, cesta in scena.",
+      "cueIDs": [],
+      "needsConfirmation": true,
+      "confirmationNote": "Tecnico: cesta al centro, portata dall'ultima ragazza che esce. Originale: cesta nascosta dietro l'albero, messa in primo piano. Da confermare dove sta e dove finisce.",
+      "sources": [
+        "copione tecnico v3",
+        "copione originale"
+      ]
+    },
+    {
+      "id": "S08",
+      "title": "La valigia di cartone",
+      "description": "Francesca entra seguita dal faro e si ferma di lato sotto una luce fissa. Poi la bambina con la valigia, segui-persona fino al centro. Occhio di bue sulla bambina, con una mantella misera. A fine racconto si spegne la luce sulla bambina e si accende sul coro.",
+      "indicativeTime": "19:58",
+      "estimatedDurationSeconds": null,
+      "durationNote": "5–6 min.",
+      "artists": [
+        "Bambina"
+      ],
+      "narrators": [
+        "Francesca"
+      ],
+      "props": [
+        {
+          "id": "S08-valigia",
+          "name": "Valigia",
+          "phase": "prepare",
+          "notes": "",
+          "needsConfirmation": false,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": "Bambina"
+        },
+        {
+          "id": "S08-mantella",
+          "name": "Mantella",
+          "phase": "prepare",
+          "notes": "Il tecnico la chiama misera.",
+          "needsConfirmation": false,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": "Bambina"
+        },
+        {
+          "id": "S08-ghiaccio",
+          "name": "Ghiaccio secco",
+          "phase": "prepare",
+          "notes": "Citato solo nel copione originale, sulla stazione.",
+          "needsConfirmation": true,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": null
+        }
+      ],
+      "entrance": "Francesca dal faro fino a un lato. Poi la bambina fino al centro.",
+      "exit": "Si spegne la luce sulla bambina.",
+      "lightingNotes": "Faro poi luce fissa su Francesca. Segui-persona e occhio di bue sulla bambina. Fine: luce sul coro.",
+      "micNotes": "",
+      "effectsNotes": "Ghiaccio secco solo nell'originale.",
+      "checklist": [
+        {
+          "id": "S08-bimba",
+          "text": "Valigia e mantella sulla bambina.",
+          "needsConfirmation": false,
+          "assignee": null
+        },
+        {
+          "id": "S08-gelo",
+          "text": "Ghiaccio secco: solo se confermato.",
+          "needsConfirmation": true,
+          "assignee": null
+        }
+      ],
+      "startSignal": "La bambina è al centro, prima che Francesca parli.",
+      "endSignal": "Si spegne la luce sulla bambina e si accende sul coro.",
+      "cueIDs": [
+        "P060"
+      ],
+      "needsConfirmation": true,
+      "confirmationNote": "Il ghiaccio secco è nel copione originale e non nel tecnico v3.",
+      "sources": [
+        "copione tecnico v3",
+        "copione originale"
+      ]
+    },
+    {
+      "id": "S09",
+      "title": "Betlemme piccola città",
+      "description": "Coro e duetto. Preludio al pianoforte mentre il coro si prepara. Nessun cue: schermo nero.",
+      "indicativeTime": "20:04",
+      "estimatedDurationSeconds": null,
+      "durationNote": "",
+      "artists": [
+        "Coro"
+      ],
+      "narrators": [],
+      "props": [],
+      "entrance": "",
+      "exit": "",
+      "lightingNotes": "",
+      "micNotes": "",
+      "effectsNotes": "",
+      "checklist": [],
+      "startSignal": "Preludio al pianoforte.",
+      "endSignal": "Fine del brano.",
+      "cueIDs": [],
+      "needsConfirmation": false,
+      "confirmationNote": "",
+      "sources": [
+        "copione tecnico v3",
+        "copione originale"
+      ]
+    },
+    {
+      "id": "S10",
+      "title": "Ballo «Do you hear what I hear»",
+      "description": "I giovani entrano dal fondo con luci a forma di stelle.",
+      "indicativeTime": "20:07",
+      "estimatedDurationSeconds": null,
+      "durationNote": "3–4 min.",
+      "artists": [
+        "Giovani"
+      ],
+      "narrators": [],
+      "props": [
+        {
+          "id": "S10-stelle",
+          "name": "Luci a forma di stelle",
+          "phase": "prepare",
+          "notes": "",
+          "needsConfirmation": false,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": "Giovani"
+        }
+      ],
+      "entrance": "Dal fondo della sala.",
+      "exit": "",
+      "lightingNotes": "",
+      "micNotes": "",
+      "effectsNotes": "",
+      "checklist": [
+        {
+          "id": "S10-stelle",
+          "text": "Luci a stella in mano ai giovani.",
+          "needsConfirmation": false,
+          "assignee": null
+        }
+      ],
+      "startSignal": "Attacco del ballo.",
+      "endSignal": "Fine del ballo.",
+      "cueIDs": [],
+      "needsConfirmation": false,
+      "confirmationNote": "",
+      "sources": [
+        "copione tecnico v3",
+        "copione originale"
+      ]
+    },
+    {
+      "id": "S11",
+      "title": "Sogni di Natale oltre le trincee",
+      "description": "Entrano due giovani soldati con una lettera. Guardano le lettere, poi Michele va al centro e resta illuminato solo lui. La lettura parte da Michele; poi, se confermato, una voce di donna fuori campo continua e la sua voce sfuma.",
+      "indicativeTime": "20:11",
+      "estimatedDurationSeconds": 360,
+      "durationNote": "6 min.",
+      "artists": [],
+      "narrators": [
+        "Michele",
+        "Alessandro"
+      ],
+      "props": [
+        {
+          "id": "S11-lettere",
+          "name": "Lettere",
+          "phase": "prepare",
+          "notes": "Una per soldato.",
+          "needsConfirmation": true,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": null
+        }
+      ],
+      "entrance": "Due soldati in scena. Michele verso il centro.",
+      "exit": "",
+      "lightingNotes": "Prima entrambi, poi solo Michele. L'originale aggiunge il segui-persona sul soldato che prende il centro.",
+      "micNotes": "Microfono fuori campo per la voce della mamma. Il tecnico lo segna da confermare: lo stampato è un racconto, non una lettera.",
+      "effectsNotes": "",
+      "checklist": [
+        {
+          "id": "S11-mic",
+          "text": "Microfono fuori campo solo se confermato.",
+          "needsConfirmation": true,
+          "assignee": null
+        },
+        {
+          "id": "S11-lettere",
+          "text": "Due lettere in mano.",
+          "needsConfirmation": false,
+          "assignee": null
+        }
+      ],
+      "startSignal": "Entrano i due soldati / titolo della storia.",
+      "endSignal": "Intro di I'll Be Home for Christmas: i ragazzi attaccano a cantare sul finire.",
+      "cueIDs": [
+        "P070",
+        "P080"
+      ],
+      "needsConfirmation": true,
+      "confirmationNote": "Voce della mamma fuori campo: da confermare. P070 e P080 sono materiale provvisorio, default usarli.",
+      "sources": [
+        "copione tecnico v3",
+        "copione originale"
+      ]
+    },
+    {
+      "id": "S12",
+      "title": "I'll Be Home for Christmas",
+      "description": "Brano dal vivo, camino fisso, poi il video dei missionari dopo l'ultimo accordo. Non anticipare il video.",
+      "indicativeTime": "20:17",
+      "estimatedDurationSeconds": null,
+      "durationNote": "Brano dal vivo, poi video indicato 1:49. Durata totale non dichiarata.",
+      "artists": [
+        "Solisti"
+      ],
+      "narrators": [],
+      "props": [],
+      "entrance": "",
+      "exit": "",
+      "lightingNotes": "L'originale chiede l'occhio di bue sul solista, poi lo spegne e parte la musica dei Re.",
+      "micNotes": "",
+      "effectsNotes": "",
+      "checklist": [
+        {
+          "id": "S12-sorpresa",
+          "text": "Non mostrare P100 prima dell'applauso.",
+          "needsConfirmation": false,
+          "assignee": null
+        },
+        {
+          "id": "S12-voci",
+          "text": "Due voci o solista: da confermare.",
+          "needsConfirmation": true,
+          "assignee": null
+        }
+      ],
+      "startSignal": "Le parole «nei luoghi più lontani dalla propria casa» e l'intro del brano.",
+      "endSignal": "Fine del video dei missionari.",
+      "cueIDs": [
+        "P090",
+        "P100"
+      ],
+      "needsConfirmation": true,
+      "confirmationNote": "Il tecnico dice «due voci», l'originale «voce solista». P100 è la versione in cartella; c'è un backup senza lipsync, non parte da solo. Decisioni D5 e D6.",
+      "sources": [
+        "copione tecnico v3",
+        "copione originale"
+      ]
+    },
+    {
+      "id": "S13",
+      "title": "March of the Three Kings",
+      "description": "Re Magi dal fondo. Dietro, bambini con scrigni tra il pubblico a raccogliere i foglietti. Musica dal vivo. Il video della stella è facoltativo e spento.",
+      "indicativeTime": "20:22",
+      "estimatedDurationSeconds": null,
+      "durationNote": "",
+      "artists": [
+        "Re Magi",
+        "Bambini"
+      ],
+      "narrators": [],
+      "props": [
+        {
+          "id": "S13-scrigni",
+          "name": "Scrigni",
+          "phase": "prepare",
+          "notes": "",
+          "needsConfirmation": false,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": "Bambini"
+        },
+        {
+          "id": "S13-foglietti",
+          "name": "Foglietti",
+          "phase": "prepare",
+          "notes": "Li raccolgono tra il pubblico.",
+          "needsConfirmation": false,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": null
+        }
+      ],
+      "entrance": "Re Magi dal fondo della sala, bambini dietro di loro.",
+      "exit": "Il tecnico: escono dalla sala. L'originale: i Re prendono posto sul palco; i bambini escono dalle porte a metà cappella.",
+      "lightingNotes": "",
+      "micNotes": "",
+      "effectsNotes": "",
+      "checklist": [
+        {
+          "id": "S13-uscita",
+          "text": "Confermare dove escono Re e bambini.",
+          "needsConfirmation": true,
+          "assignee": null
+        },
+        {
+          "id": "S13-p110",
+          "text": "P110 spento di default.",
+          "needsConfirmation": true,
+          "assignee": null
+        }
+      ],
+      "startSignal": "Attacco della musica, i Re entrano dal fondo.",
+      "endSignal": "Uscita dei Re e dei bambini.",
+      "cueIDs": [
+        "P110",
+        "B110"
+      ],
+      "needsConfirmation": true,
+      "confirmationNote": "Uscita diversa tra tecnico e originale. P110 spento di default. La musica è dal vivo, decisione ancora aperta nel tecnico.",
+      "sources": [
+        "copione tecnico v3",
+        "copione originale"
+      ]
+    },
+    {
+      "id": "S14",
+      "title": "La prima neve nella Valle del Lago Salato",
+      "description": "Eva. Immagini sullo schermo: lago, campo, taglialegna, bambini al fuoco. A fine racconto si spengono le luci su Eva e si accendono sul coro.",
+      "indicativeTime": "20:26",
+      "estimatedDurationSeconds": null,
+      "durationNote": "5–6 min.",
+      "artists": [],
+      "narrators": [
+        "Eva"
+      ],
+      "props": [],
+      "entrance": "Luce su Eva prima del titolo.",
+      "exit": "Luci da Eva al coro.",
+      "lightingNotes": "Occhio di bue sulla narratrice, nell'originale. Luci sulla diapositiva vivente.",
+      "micNotes": "",
+      "effectsNotes": "L'originale scrive «musica che accompagna il racconto». Il tecnico, punto ancora aperto: default nessuna musica.",
+      "checklist": [
+        {
+          "id": "S14-musica",
+          "text": "Niente musica di sottofondo, salvo conferma.",
+          "needsConfirmation": true,
+          "assignee": null
+        }
+      ],
+      "startSignal": "Titolo della storia, luce su Eva.",
+      "endSignal": "Si spengono le luci su Eva e si accendono sul coro.",
+      "cueIDs": [
+        "P120",
+        "P130",
+        "P140",
+        "P150",
+        "B150"
+      ],
+      "needsConfirmation": true,
+      "confirmationNote": "Musica durante il 1847: default no, lo stampato non la prevede. P120 e P150 sono proposte.",
+      "sources": [
+        "copione tecnico v3",
+        "copione originale"
+      ]
+    },
+    {
+      "id": "S15",
+      "title": "A mezzanotte in ciel si udì",
+      "description": "Duetto e coro. Nessun cue: schermo nero.",
+      "indicativeTime": "20:32",
+      "estimatedDurationSeconds": null,
+      "durationNote": "",
+      "artists": [
+        "Coro"
+      ],
+      "narrators": [],
+      "props": [],
+      "entrance": "",
+      "exit": "",
+      "lightingNotes": "",
+      "micNotes": "",
+      "effectsNotes": "",
+      "checklist": [],
+      "startSignal": "Attacco del brano.",
+      "endSignal": "Fine del brano.",
+      "cueIDs": [],
+      "needsConfirmation": false,
+      "confirmationNote": "",
+      "sources": [
+        "copione tecnico v3",
+        "copione originale"
+      ]
+    },
+    {
+      "id": "S16",
+      "title": "Ballo «Gli angeli lassù nel ciel»",
+      "description": "Il tecnico non descrive la coreografia, solo il titolo e l'assenza di cue.",
+      "indicativeTime": "20:35",
+      "estimatedDurationSeconds": 120,
+      "durationNote": "2 min.",
+      "artists": [],
+      "narrators": [],
+      "props": [
+        {
+          "id": "S16-nastri",
+          "name": "Bacchette con nastri",
+          "phase": "prepare",
+          "notes": "Solo nel copione originale.",
+          "needsConfirmation": true,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": null
+        },
+        {
+          "id": "S16-mangiatoia",
+          "name": "Mangiatoia",
+          "phase": "place",
+          "notes": "L'originale: nascosta dietro l'albero, una giovane la porta avanti a fine ballo.",
+          "needsConfirmation": true,
+          "quantity": null,
+          "storageLocation": "Dietro l'albero",
+          "assignee": null
+        }
+      ],
+      "entrance": "",
+      "exit": "",
+      "lightingNotes": "L'originale: luci sui muri.",
+      "micNotes": "",
+      "effectsNotes": "",
+      "checklist": [
+        {
+          "id": "S16-coreografia",
+          "text": "Coreografia dell'originale da confermare.",
+          "needsConfirmation": true,
+          "assignee": null
+        }
+      ],
+      "startSignal": "Attacco del ballo.",
+      "endSignal": "Fine del ballo.",
+      "cueIDs": [],
+      "needsConfirmation": true,
+      "confirmationNote": "Bacchette, nastri, luci sui muri e mangiatoia sono nel copione originale e non nel paragrafo del tecnico v3. Da confermare se restano.",
+      "sources": [
+        "copione tecnico v3",
+        "copione originale"
+      ]
+    },
+    {
+      "id": "S17",
+      "title": "Dalla prospettiva di Maria",
+      "description": "Monologo di Elisabetta. A fine racconto Maria prende il bambino e, cullandolo, attacca la ninna nanna. In onda l'Annunciazione, poi il pianto, poi il nero.",
+      "indicativeTime": "20:37",
+      "estimatedDurationSeconds": 200,
+      "durationNote": "3:20.",
+      "artists": [
+        "Maria"
+      ],
+      "narrators": [
+        "Elisabetta"
+      ],
+      "props": [
+        {
+          "id": "S17-bimbo",
+          "name": "Bambino e coperta",
+          "phase": "prepare",
+          "notes": "L'originale: bimbo avvolto nella coperta.",
+          "needsConfirmation": true,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": null
+        }
+      ],
+      "entrance": "L'originale: si spengono le luci, musica introduttiva, Elisabetta esce dal coro e va al centro.",
+      "exit": "",
+      "lightingNotes": "Tecnico: occhio di bue su Maria. Originale: niente occhio di bue, luce soffusa. Poi, nell'originale, segui-persona quando Maria prende il bimbo.",
+      "micNotes": "",
+      "effectsNotes": "",
+      "checklist": [
+        {
+          "id": "S17-luci",
+          "text": "Confermare occhio di bue o luce soffusa.",
+          "needsConfirmation": true,
+          "assignee": null
+        }
+      ],
+      "startSignal": "Prima di «Non ero pronta».",
+      "endSignal": "Attacco di «Stanotte sei mio»: nero.",
+      "cueIDs": [
+        "P160",
+        "P170",
+        "B160"
+      ],
+      "needsConfirmation": true,
+      "confirmationNote": "Conflitto luci: occhio di bue (tecnico) contro luce soffusa e niente occhio di bue (originale). Non è detto che Elisabetta interpreti Maria.",
+      "sources": [
+        "copione tecnico v3",
+        "copione originale"
+      ]
+    },
+    {
+      "id": "S18",
+      "title": "Stanotte sei mio",
+      "description": "Solista. Nessun cue: schermo nero. L'originale accende il segui-persona.",
+      "indicativeTime": "20:41",
+      "estimatedDurationSeconds": 280,
+      "durationNote": "4:40.",
+      "artists": [
+        "Solista"
+      ],
+      "narrators": [],
+      "props": [],
+      "entrance": "",
+      "exit": "",
+      "lightingNotes": "Segui-persona, solo nel copione originale.",
+      "micNotes": "",
+      "effectsNotes": "",
+      "checklist": [],
+      "startSignal": "Attacco di Stanotte sei mio.",
+      "endSignal": "Fine del brano.",
+      "cueIDs": [],
+      "needsConfirmation": false,
+      "confirmationNote": "",
+      "sources": [
+        "copione tecnico v3",
+        "copione originale"
+      ]
+    },
+    {
+      "id": "S19",
+      "title": "Quando il Natale cominciò con un canto",
+      "description": "Luce su Giovanni. Dal fondo qualcuno intona Stille Nacht, poi gli auguri nelle due lingue. Giovanni fa un passo di lato e resta. Il coro viene illuminato. P180 non ha file.",
+      "indicativeTime": "20:46",
+      "estimatedDurationSeconds": null,
+      "durationNote": "",
+      "artists": [],
+      "narrators": [
+        "Giovanni"
+      ],
+      "props": [],
+      "entrance": "Luce su Giovanni.",
+      "exit": "Passo di lato, senza lasciare la scena. Luce sul coro.",
+      "lightingNotes": "Si accende su Giovanni. A fine racconto si abbassa su di lui e si accende il coro. L'originale accende anche la diapositiva vivente.",
+      "micNotes": "",
+      "effectsNotes": "Dal fondo: Stille Nacht sottovoce, poi «Merry Christmas» e «Frohe Weihnachten». Musica di P180 non definita.",
+      "checklist": [
+        {
+          "id": "S19-p180",
+          "text": "P180 spento: nessun file.",
+          "needsConfirmation": true,
+          "assignee": null
+        },
+        {
+          "id": "S19-voci",
+          "text": "Dal fondo: canto e auguri nelle due lingue.",
+          "needsConfirmation": false,
+          "assignee": null
+        }
+      ],
+      "startSignal": "Luce su Giovanni.",
+      "endSignal": "Luce sul coro, fine del racconto.",
+      "cueIDs": [
+        "P180",
+        "P190",
+        "B190"
+      ],
+      "needsConfirmation": true,
+      "confirmationNote": "P180 non ha un file: default niente, musica dal vivo o niente. Non eseguirlo. B190 può essere di troppo se si passa diretto al canto: è segnato nel handoff, non è una decisione presa.",
+      "sources": [
+        "copione tecnico v3",
+        "copione originale"
+      ]
+    },
+    {
+      "id": "S20",
+      "title": "Nato è Gesù",
+      "description": "Coro, si unisce la platea. Prime due strofe a schermo, la terza solo coro e nero.",
+      "indicativeTime": "20:52",
+      "estimatedDurationSeconds": null,
+      "durationNote": "",
+      "artists": [
+        "Coro",
+        "Platea"
+      ],
+      "narrators": [],
+      "props": [],
+      "entrance": "",
+      "exit": "",
+      "lightingNotes": "Luce sul coro all'attacco.",
+      "micNotes": "",
+      "effectsNotes": "",
+      "checklist": [
+        {
+          "id": "S20-terza",
+          "text": "Terza strofa senza slide.",
+          "needsConfirmation": false,
+          "assignee": null
+        }
+      ],
+      "startSignal": "Luce sul coro, attacco dell'inno, prima strofa.",
+      "endSignal": "Fine della seconda strofa: nero prima della terza, solo coro.",
+      "cueIDs": [
+        "P205",
+        "P206",
+        "B206"
+      ],
+      "needsConfirmation": false,
+      "confirmationNote": "",
+      "sources": [
+        "copione tecnico v3"
+      ]
+    },
+    {
+      "id": "S21",
+      "title": "Venite fedeli",
+      "description": "Tutti, lentamente. Silvia si gira verso il pubblico. Corteo: narratori sul palco, Fiocchi di neve, Maria e Giuseppe vicino all'albero, Re Magi da metà sala, bambini che lasciano gli scrigni davanti alla mangiatoia. La base P210 è una proposta.",
+      "indicativeTime": "20:55",
+      "estimatedDurationSeconds": null,
+      "durationNote": "Lentamente. La base proposta dura 2:34; la durata di scena non è un solo numero.",
+      "artists": [
+        "Silvia",
+        "Tutti",
+        "Narratori",
+        "Fiocchi di neve",
+        "Maria",
+        "Giuseppe",
+        "Re Magi",
+        "Bambini"
+      ],
+      "narrators": [],
+      "props": [
+        {
+          "id": "S21-albero",
+          "name": "Albero",
+          "phase": "place",
+          "notes": "",
+          "needsConfirmation": false,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": null
+        },
+        {
+          "id": "S21-mangiatoia",
+          "name": "Mangiatoia",
+          "phase": "place",
+          "notes": "Gli scrigni vanno davanti.",
+          "needsConfirmation": false,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": null
+        },
+        {
+          "id": "S21-scrigni",
+          "name": "Scrigni",
+          "phase": "place",
+          "notes": "I bambini li lasciano davanti alla mangiatoia.",
+          "needsConfirmation": false,
+          "quantity": null,
+          "storageLocation": null,
+          "assignee": "Bambini"
+        }
+      ],
+      "entrance": "Corteo dal fondo e da metà sala, ancora nei costumi.",
+      "exit": "Restano in scena per la preghiera.",
+      "lightingNotes": "",
+      "micNotes": "",
+      "effectsNotes": "",
+      "checklist": [
+        {
+          "id": "S21-base",
+          "text": "P210 solo se non c'è il pianista dal vivo.",
+          "needsConfirmation": true,
+          "assignee": null
+        },
+        {
+          "id": "S21-corteo",
+          "text": "Albero, mangiatoia, scrigni al loro posto.",
+          "needsConfirmation": false,
+          "assignee": null
+        }
+      ],
+      "startSignal": "Attacco di Venite fedeli. La base, se si usa, parte prima della prima slide.",
+      "endSignal": "Fine della terza strofa: nero e, se la base è accesa, sfumatura.",
+      "cueIDs": [
+        "P210",
+        "P211",
+        "P212",
+        "P213",
+        "B213"
+      ],
+      "needsConfirmation": true,
+      "confirmationNote": "Se il pianista suona dal vivo, spegnere P210. Tonalità proposta Sol maggiore, non confermata in sala. L'originale dice anche karaoke e luci del coro che si spengono: il tecnico v3 tiene le slide.",
+      "sources": [
+        "copione tecnico v3",
+        "copione originale"
+      ]
+    },
+    {
+      "id": "S22",
+      "title": "Chiusura",
+      "description": "Il Dirigente di Palo chiude con la preghiera e benedice il rinfresco. Il cartello resta fino a fine serata.",
+      "indicativeTime": "21:00",
+      "estimatedDurationSeconds": null,
+      "durationNote": "",
+      "artists": [
+        "Dirigente di Palo"
+      ],
+      "narrators": [],
+      "props": [],
+      "entrance": "",
+      "exit": "",
+      "lightingNotes": "",
+      "micNotes": "",
+      "effectsNotes": "",
+      "checklist": [
+        {
+          "id": "S22-fisso",
+          "text": "P220 fisso, niente loop, salvo richiesta diversa.",
+          "needsConfirmation": false,
+          "assignee": null
+        }
+      ],
+      "startSignal": "Dopo l'Amen della preghiera di chiusura.",
+      "endSignal": "Fine serata. Il cartello resta.",
+      "cueIDs": [
+        "P220"
+      ],
+      "needsConfirmation": false,
+      "confirmationNote": "",
+      "sources": [
+        "copione tecnico v3",
+        "copione originale"
+      ]
+    }
+  ]
+}

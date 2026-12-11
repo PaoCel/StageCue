@@ -1,0 +1,359 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StageCue show v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "eventDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "venue": {
+      "type": "string"
+    },
+    "doors": {
+      "type": "string",
+      "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+    },
+    "start": {
+      "type": "string",
+      "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+    },
+    "mediaRootHint": {
+      "type": "string",
+      "minLength": 1
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "masterGain": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "outputAspectRatio": {
+          "enum": [
+            "16:9",
+            "4:3",
+            "auto"
+          ]
+        },
+        "startBlack": {
+          "const": true
+        },
+        "audioRoute": {
+          "const": "systemDefault"
+        }
+      },
+      "required": [
+        "masterGain",
+        "outputAspectRatio",
+        "startBlack",
+        "audioRoute"
+      ]
+    },
+    "cues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "section": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trigger": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stopHint": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "availability": {
+            "enum": [
+              "normal",
+              "proposal",
+              "optional",
+              "reserve",
+              "placeholder"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          },
+          "visual": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "enum": [
+                  "keep",
+                  "black",
+                  "image",
+                  "video"
+                ]
+              },
+              "endPolicy": {
+                "enum": [
+                  "manual",
+                  "black",
+                  "hold",
+                  "loop",
+                  "follow"
+                ]
+              },
+              "gain": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "transitionSeconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "file": {
+                "type": "string",
+                "minLength": 1
+              },
+              "backupFile": {
+                "type": "string",
+                "minLength": 1
+              },
+              "durationHintSeconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "holdAtSeconds": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "action",
+              "endPolicy",
+              "gain",
+              "transitionSeconds"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "action": {
+                      "enum": [
+                        "image",
+                        "video"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "file"
+                  ]
+                },
+                "else": {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "file"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "backupFile"
+                        ]
+                      }
+                    ]
+                  },
+                  "properties": {
+                    "endPolicy": {
+                      "const": "manual"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "action": {
+                      "const": "image"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "endPolicy": {
+                      "const": "manual"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "audio": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "channel": {
+                  "enum": [
+                    "music",
+                    "effect"
+                  ]
+                },
+                "action": {
+                  "enum": [
+                    "play",
+                    "stop",
+                    "fadeOut",
+                    "keep"
+                  ]
+                },
+                "file": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "gain": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "durationHintSeconds": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "loop": {
+                  "type": "boolean"
+                },
+                "fadeSeconds": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "channel",
+                "action",
+                "fadeSeconds"
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "action": {
+                        "const": "play"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "file",
+                      "gain",
+                      "loop"
+                    ]
+                  },
+                  "else": {
+                    "not": {
+                      "required": [
+                        "file"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "id",
+          "section",
+          "title",
+          "trigger",
+          "stopHint",
+          "enabled",
+          "availability",
+          "notes",
+          "visual",
+          "audio"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "availability": {
+                  "const": "placeholder"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "enabled": {
+                  "const": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1
+    },
+    "operatorDecisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "unconfirmed",
+              "confirmed",
+              "rejected"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "status"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "title",
+    "mediaRootHint",
+    "settings",
+    "cues",
+    "operatorDecisions"
+  ]
+}
