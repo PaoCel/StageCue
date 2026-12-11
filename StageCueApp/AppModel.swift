@@ -332,8 +332,19 @@ final class AppModel {
         }
         engine.stopAudioTest()
         engine.hideTestPattern()
-        engine.closeOutput()
         dispatch(.beginLive(rehearsal: true))
+        engine.audience.openPicture()
+        placeDeskBesideAudience()
+    }
+
+    private func placeDeskBesideAudience() {
+        guard let picture = engine.audience.pictureFrame,
+              let desk = NSApp.windows.first(where: { $0.title != "Pubblico" && $0.isVisible }),
+              let visible = (desk.screen ?? NSScreen.main)?.visibleFrame,
+              picture.minX > visible.minX + 480 else { return }
+        let width = picture.minX - visible.minX - 16
+        desk.setFrame(NSRect(x: visible.minX + 8, y: visible.minY + 8, width: width, height: visible.height - 16), display: true)
+        desk.orderFront(nil)
     }
 
     func confirmAudioReady() {

@@ -2,6 +2,7 @@ import AppKit
 import AVFoundation
 import CoreAudio
 import CoreGraphics
+import CoreImage
 
 public struct DisplayInfo: Identifiable, Equatable, Sendable {
     public var id: UInt32
@@ -69,6 +70,23 @@ public final class AudienceWindowController {
 
     public init() {}
 
+    /// Borderless program window she can share by itself. Not a shielded window:
+    /// those never appear in the window picker.
+    public func openPicture() {
+        let window = self.window ?? makeWindow()
+        self.window = window
+        window.title = "Pubblico"
+        window.level = .normal
+        window.sharingType = .readOnly
+        window.collectionBehavior = [.canJoinAllSpaces]
+        window.isExcludedFromWindowsMenu = false
+        window.hidesOnDeactivate = false
+        window.setFrame(Self.pictureFrame(), display: true)
+        window.orderFrontRegardless()
+    }
+
+    public var pictureFrame: NSRect? { window?.frame }
+
     public func arm(displayID: UInt32) throws {
         let displays = ScreenRegistry.current()
         guard let info = displays.first(where: { $0.id == displayID }), let screen = ScreenRegistry.nsScreen(id: displayID) else {
@@ -109,12 +127,32 @@ public final class AudienceWindowController {
         window.isOpaque = true
         window.backgroundColor = .black
         window.hasShadow = false
-        window.level = NSWindow.Level(rawValue: Int(CGShieldingWindowLevel()))
-        window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
+        window.level = .normal
+        window.sharingType = .readOnly
+        window.collectionBehavior = [.canJoinAllSpaces]
+        window.hidesOnDeactivate = false
+        window.isExcludedFromWindowsMenu = false
         window.isReleasedWhenClosed = false
         window.contentView = canvas
-        window.title = "StageCue uscita"
+        window.title = "Pubblico"
         return window
+    }
+
+    /// Fullscreen on a real second display. On this Mac, a 16:9 window that leaves the desk free.
+    private static func pictureFrame() -> NSRect {
+        if let external = NSScreen.screens.first(where: { screen in
+            guard screen != NSScreen.main,
+                  let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber else { return false }
+            return CGDisplayIsInMirrorSet(number.uint32Value) == 0
+        }) {
+            return external.frame
+        }
+        guard let visible = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame else {
+            return NSRect(x: 40, y: 40, width: 960, height: 540)
+        }
+        let width = min(880, visible.width * 0.46)
+        let height = (width * 9 / 16).rounded(.down)
+        return NSRect(x: visible.maxX - width - 12, y: visible.minY + 12, width: width, height: height)
     }
 }
 
@@ -122,6 +160,7 @@ public final class StageCanvasView: NSView {
     let playerLayer = AVPlayerLayer()
     let imageLayer = CALayer()
     let pattern = TestPatternView()
+    private let frames = ShareFramePump()
 
     public override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -150,23 +189,32 @@ public final class StageCanvasView: NSView {
 
     public func show(player: AVPlayer?) {
         pattern.isHidden = true
-        imageLayer.contents = nil
-        playerLayer.player = player
+        playerLayer.player = nil
+        playerLayer.isHidden = true
+        guard let player else {
+            frames.stop()
+            imageLayer.contents = nil
+            return
+        }
+        frames.start(player: player, layer: imageLayer)
     }
 
     public func show(image: NSImage?) {
         pattern.isHidden = true
+        frames.stop()
         playerLayer.player = nil
         imageLayer.contents = image
     }
 
     public func showBlack() {
         pattern.isHidden = true
+        frames.stop()
         playerLayer.player = nil
         imageLayer.contents = nil
     }
 
     public func showTestPattern() {
+        frames.stop()
         playerLayer.player = nil
         imageLayer.contents = nil
         pattern.isHidden = false
@@ -175,6 +223,72 @@ public final class StageCanvasView: NSView {
 
     public override func mouseEntered(with event: NSEvent) { NSCursor.hide() }
     public override func mouseExited(with event: NSEvent) { NSCursor.unhide() }
+}
+
+/// Draws video into the window layer. A bare AVPlayerLayer stays black in a shared window.
+private final class ShareFramePump: NSObject {
+    private let context = CIContext(options: [.cacheIntermediates: false])
+    private var player: AVPlayer?
+    private var item: AVPlayerItem?
+    private var output: AVPlayerItemVideoOutput?
+    private var timer: Timer?
+    private weak var layer: CALayer?
+    private var observing = false
+
+    func start(player: AVPlayer, layer: CALayer) {
+        stop()
+        self.player = player
+        self.layer = layer
+        player.addObserver(self, forKeyPath: "currentItem", options: [.initial, .new], context: nil)
+        observing = true
+        let timer = Timer(timeInterval: 1.0 / 24.0, repeats: true) { [weak self] _ in
+            self?.step()
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+    }
+
+    func stop() {
+        timer?.invalidate()
+        timer = nil
+        if observing, let player {
+            player.removeObserver(self, forKeyPath: "currentItem")
+        }
+        observing = false
+        detachOutput()
+        player = nil
+        layer = nil
+    }
+
+    override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
+        guard keyPath == "currentItem" else { return }
+        detachOutput()
+        guard let item = player?.currentItem else { return }
+        let output = AVPlayerItemVideoOutput(pixelBufferAttributes: [
+            kCVPixelBufferPixelFormatTypeKey as String: Int(kCVPixelFormatType_32BGRA)
+        ])
+        item.add(output)
+        self.item = item
+        self.output = output
+    }
+
+    private func step() {
+        guard let output, let layer else { return }
+        let time = output.itemTime(forHostTime: CACurrentMediaTime())
+        guard output.hasNewPixelBuffer(forItemTime: time),
+              let buffer = output.copyPixelBuffer(forItemTime: time, itemTimeForDisplay: nil) else { return }
+        let image = CIImage(cvPixelBuffer: buffer)
+        guard let cg = context.createCGImage(image, from: image.extent) else { return }
+        layer.contents = cg
+    }
+
+    private func detachOutput() {
+        if let output, let item {
+            item.remove(output)
+        }
+        output = nil
+        item = nil
+    }
 }
 
 final class TestPatternView: NSView {
