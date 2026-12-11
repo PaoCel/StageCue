@@ -13,12 +13,12 @@ enum Booth {
 }
 
 extension Font {
-    static let boothMark = Font.system(size: 13, weight: .semibold, design: .monospaced)
-    static let boothCue = Font.system(.body, design: .monospaced).weight(.semibold)
-    static let boothTitle = Font.system(size: 28, weight: .semibold)
-    static let boothPrompt = Font.system(size: 22, weight: .regular)
-    static let boothGO = Font.system(size: 20, weight: .semibold)
-    static let boothSection = Font.system(size: 11, weight: .semibold)
+    static let boothMark = Font.system(size: 13, weight: .medium)
+    static let boothCue = Font.system(.title3, weight: .medium)
+    static let boothTitle = Font.system(size: 40, weight: .medium)
+    static let boothPrompt = Font.system(size: 28, weight: .regular)
+    static let boothGO = Font.system(size: 22, weight: .semibold)
+    static let boothSection = Font.system(size: 13, weight: .medium)
 }
 
 struct BoothButton: View {
@@ -36,5 +36,6 @@ struct BoothButton: View {
         .buttonStyle(.borderedProminent)
         .tint(prominent ? Booth.amber : Booth.raised)
         .foregroundStyle(prominent ? Color.black : Booth.ink)
+        .accessibilityLabel(title)
     }
 }

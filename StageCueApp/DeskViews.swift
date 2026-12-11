@@ -29,73 +29,55 @@ struct HomeView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("STAGECUE")
-                    .font(.boothMark)
-                    .foregroundStyle(Booth.amber)
-                Spacer()
-                Text("Regia")
-                    .font(.boothSection)
-                    .foregroundStyle(Booth.muted)
-            }
-            .padding(.horizontal, 28)
-            .padding(.top, 22)
-            Rectangle().fill(Booth.amber).frame(height: 2).padding(.horizontal, 28).padding(.top, 10)
-            Text("Voci del Natale")
+            Spacer()
+            Text(model.document.title == "Nuovo spettacolo" ? "Voci del Natale" : model.document.title)
                 .font(.boothTitle)
-                .padding(.horizontal, 28)
-                .padding(.top, 18)
-            Text("Cappella del Tempio · porte 19:00 · inizio 19:30")
+                .padding(.horizontal, 64)
+            Text("Cappella del Tempio")
+                .font(.title3)
+                .foregroundStyle(Booth.muted)
+                .padding(.horizontal, 64)
+                .padding(.top, 8)
+            Text("Porte alle 19:00  ·  Inizio alle 19:30")
                 .font(.body)
                 .foregroundStyle(Booth.muted)
-                .padding(.horizontal, 28)
+                .padding(.horizontal, 64)
                 .padding(.top, 4)
-            HStack(spacing: 10) {
-                BoothButton(title: "Apri Voci del Natale", prominent: true) { model.openBundled() }
-                BoothButton(title: "Nuovo spettacolo") { model.newShow() }
-                BoothButton(title: "Apri progetto…") { openProject() }
+            BoothButton(title: "Apri lo spettacolo", prominent: true) { model.openBundled() }
+                .padding(.horizontal, 64)
+                .padding(.top, 36)
+            HStack(spacing: 22) {
+                Button("Nuovo") { model.newShow() }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Booth.muted)
+                Button("Apri un altro…") { openProject() }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Booth.muted)
             }
-            .padding(.horizontal, 28)
-            .padding(.top, 22)
-            Text("RECENTI")
-                .font(.boothSection)
-                .foregroundStyle(Booth.muted)
-                .padding(.horizontal, 28)
-                .padding(.top, 28)
-            ScrollView {
+            .padding(.horizontal, 64)
+            .padding(.top, 18)
+            if !model.recent.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
-                    if model.recent.isEmpty {
-                        Text("Nessuno spettacolo recente.")
-                            .foregroundStyle(Booth.muted)
-                            .padding(.horizontal, 28)
-                            .padding(.vertical, 12)
-                    }
                     ForEach(model.recent, id: \.self) { path in
                         Button {
                             model.open(url: URL(fileURLWithPath: path))
                         } label: {
-                            HStack {
-                                Text(URL(fileURLWithPath: path).deletingLastPathComponent().lastPathComponent)
-                                    .font(.body)
-                                Spacer()
-                                Text("Apri")
-                                    .font(.boothSection)
-                                    .foregroundStyle(Booth.amber)
-                            }
-                            .padding(.horizontal, 28)
-                            .padding(.vertical, 10)
-                            .contentShape(Rectangle())
+                            Text(URL(fileURLWithPath: path).deletingLastPathComponent().lastPathComponent)
+                                .font(.body)
+                                .foregroundStyle(Booth.ink)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 8)
                         }
                         .buttonStyle(.plain)
-                        Divider().background(Booth.line).padding(.leading, 28)
                     }
                 }
+                .padding(.horizontal, 64)
+                .padding(.top, 36)
             }
-            Text(model.status)
-                .font(.callout)
-                .foregroundStyle(Booth.muted)
-                .padding(28)
+            Spacer()
+            Spacer()
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
     private func openProject() {
@@ -112,143 +94,159 @@ struct PreflightView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        let issues = model.preflightIssues()
+        let blocking = model.preflightIssues().filter { $0.severity == .blocking }
+        let missing = missingPieces
         VStack(spacing: 0) {
-            header
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if model.recovered {
-                        note("Ripristino dopo un'interruzione. Lo schermo resta nero e niente parte da solo.")
-                    }
-                    step("1", "Media") {
-                        Text(model.mediaRoot?.lastPathComponent ?? "Cartella non collegata")
-                        Text(model.scanNote).foregroundStyle(Booth.muted)
-                        BoothButton(title: "Collega cartella") { model.chooseMediaRoot() }
-                        ForEach(model.findings.filter { !$0.ok }) { row in
+            Spacer(minLength: 24)
+            VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(model.document.title)
+                        .font(.boothTitle)
+                    Text(headline(blocking: blocking, missing: missing))
+                        .font(.title3)
+                        .foregroundStyle(Booth.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if model.recovered {
+                    Text("Lo spettacolo si era interrotto. Lo schermo è nero e non parte niente da solo.")
+                        .font(.body)
+                        .foregroundStyle(Booth.ink)
+                }
+                if !missing.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(missing, id: \.id) { piece in
                             HStack {
-                                Text("\(row.cueID) \(row.file) — \(row.detail)")
+                                Text(piece.title)
+                                    .font(.body)
                                 Spacer()
-                                Button("Escludi") { model.exclude(row.cueID) }
+                                Button("Salta") { model.exclude(piece.id) }
+                                    .buttonStyle(.plain)
+                                    .foregroundStyle(Booth.muted)
                             }
-                            .font(.callout)
-                        }
-                    }
-                    step("2", "Proiettore") {
-                        if model.displays.contains(where: \.mirrored) {
-                            note("Gli schermi sono duplicati. Impostazioni di Sistema > Schermi > Estendi.")
-                        }
-                        Picker("Uscita", selection: Binding(get: { model.selectedDisplayID }, set: { model.selectedDisplayID = $0 })) {
-                            Text("Nessuna").tag(UInt32?.none)
-                            ForEach(model.displays) { display in
-                                Text("\(display.name) \(display.width)×\(display.height)\(display.isMain ? " · interno" : "")")
-                                    .tag(Optional(display.id))
-                            }
-                        }
-                        .labelsHidden()
-                        HStack {
-                            BoothButton(title: "Test immagine") { model.runTestPattern() }
-                            if model.session.testPatternOn {
-                                BoothButton(title: "Ferma test", prominent: true) { model.stopTestPattern() }
-                            }
-                        }
-                        Text("Il test chiede conferma che il pubblico non sia in sala.")
-                            .font(.callout)
-                            .foregroundStyle(Booth.muted)
-                    }
-                    step("3", "Audio") {
-                        Text("Uscita di sistema: \(model.audioOutputName)")
-                        Text("Il volume dell'app non è il volume dell'impianto. Parti basso.")
-                            .font(.callout)
-                            .foregroundStyle(Booth.muted)
-                        HStack {
-                            BoothButton(title: "Tono di prova") { model.runAudioTest() }
-                            if model.session.audioTestOn {
-                                BoothButton(title: "Ferma tono", prominent: true) { model.stopAudioTest() }
-                            }
-                        }
-                    }
-                    step("4", "Decisioni aperte") {
-                        let warnings = issues.filter { $0.severity == .warning }
-                        if warnings.isEmpty {
-                            Text("Nessun avviso.").foregroundStyle(Booth.muted)
-                        }
-                        ForEach(warnings) { issue in
-                            Text(issue.message).font(.callout)
-                        }
-                    }
-                    step("5", "Errori che bloccano") {
-                        let blocking = issues.filter { $0.severity == .blocking }
-                        if blocking.isEmpty {
-                            Text("Nessun blocco.").foregroundStyle(Booth.moss)
-                        }
-                        ForEach(blocking) { issue in
-                            Text(issue.message).font(.callout)
                         }
                     }
                 }
-                .padding(24)
+                if model.displays.contains(where: \.mirrored) {
+                    Text("Gli schermi sono duplicati. In Impostazioni di Sistema scegli Estendi.")
+                        .font(.body)
+                }
+                if model.displays.contains(where: { !$0.isMain }) {
+                    Picker("Schermo", selection: Binding(get: { model.selectedDisplayID }, set: { model.selectedDisplayID = $0 })) {
+                        Text("Scegli lo schermo").tag(UInt32?.none)
+                        ForEach(model.displays) { display in
+                            Text(display.isMain ? "Questo Mac" : display.name)
+                                .tag(Optional(display.id))
+                        }
+                    }
+                    .labelsHidden()
+                    .frame(maxWidth: 280, alignment: .leading)
+                }
+                HStack(spacing: 18) {
+                    if let primary = primaryAction(blocking: blocking) {
+                        BoothButton(title: primary.title, prominent: true, action: primary.action)
+                    }
+                    Button(model.session.testPatternOn ? "Ferma l’immagine" : "Prova immagine") {
+                        model.session.testPatternOn ? model.stopTestPattern() : model.runTestPattern()
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Booth.muted)
+                    Button(model.session.audioTestOn ? "Ferma il suono" : "Prova suono") {
+                        model.session.audioTestOn ? model.stopAudioTest() : model.runAudioTest()
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Booth.muted)
+                }
             }
+            .padding(.horizontal, 64)
+            .frame(maxWidth: 760, alignment: .leading)
+            Spacer()
             HStack {
                 Button("Modifica") { model.dispatch(.setPhase(.editing)) }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Booth.muted)
                 Spacer()
-                Text(model.status).font(.callout).foregroundStyle(Booth.muted).lineLimit(2)
-                BoothButton(title: "Prova senza proiettore") { model.startRehearsal() }
-                BoothButton(title: "Inizia spettacolo", prominent: true) { model.startOnProjector() }
+                if primaryAction(blocking: blocking)?.title == "Inizia" {
+                    Button("Prova senza pubblico") { model.startRehearsal() }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Booth.muted)
+                } else if blocking.isEmpty {
+                    Button("Inizia con il proiettore") { model.startOnProjector() }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Booth.muted)
+                }
             }
-            .padding(16)
-            .background(Booth.panel)
+            .padding(.horizontal, 28)
+            .padding(.vertical, 18)
         }
     }
 
-    private var header: some View {
-        HStack {
-            Text("STAGECUE").font(.boothMark).foregroundStyle(Booth.amber)
-            Text(model.document.title).font(.headline)
-            Spacer()
-            Text("Preparazione").foregroundStyle(Booth.muted)
+    private var missingPieces: [(id: String, title: String)] {
+        var seen = Set<String>()
+        var rows: [(id: String, title: String)] = []
+        for row in model.findings where !row.ok && row.role != "riserva" {
+            guard let cue = model.document.cue(row.cueID) else { continue }
+            guard cue.enabled, cue.availability != .placeholder else { continue }
+            if model.session.marks[cue.id] == .excluded { continue }
+            guard seen.insert(cue.id).inserted else { continue }
+            rows.append((cue.id, cue.title))
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
-        .background(Booth.panel)
+        return rows
     }
 
-    private func step<Content: View>(_ number: String, _ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("\(number)  \(title)").font(.boothSection).foregroundStyle(Booth.amber)
-            content()
+    private func headline(blocking: [PreflightIssue], missing: [(id: String, title: String)]) -> String {
+        if model.mediaRoot == nil { return "Collega i file dello spettacolo." }
+        if !missing.isEmpty { return "Manca qualcosa." }
+        if !blocking.isEmpty { return plain(blocking[0]) }
+        if model.displays.contains(where: { !$0.isMain && !$0.mirrored }) {
+            return "Pronto per la sala."
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(Booth.raised)
+        return "Pronto per una prova su questo Mac."
     }
 
-    private func note(_ text: String) -> some View {
-        Text(text).font(.callout).padding(10).frame(maxWidth: .infinity, alignment: .leading).background(Booth.raised)
+    private func plain(_ issue: PreflightIssue) -> String {
+        if issue.id == "root" { return "Collega i file dello spettacolo." }
+        if issue.id == "mirror" { return "Gli schermi sono duplicati." }
+        if issue.id == "test" { return "Ferma la prova prima di iniziare." }
+        if let id = issue.cueID, let cue = model.document.cue(id) { return cue.title }
+        return "C’è qualcosa che impedisce di iniziare."
+    }
+
+    private func primaryAction(blocking: [PreflightIssue]) -> (title: String, action: () -> Void)? {
+        if !blocking.isEmpty { return nil }
+        if model.displays.contains(where: { !$0.isMain && !$0.mirrored }), model.selectedDisplayID != nil {
+            return ("Inizia", { model.startOnProjector() })
+        }
+        return ("Prova senza pubblico", { model.startRehearsal() })
     }
 }
 
 struct LiveConsoleView: View {
     @Environment(AppModel.self) private var model
-    @State private var query = ""
 
     var body: some View {
         VStack(spacing: 0) {
             topBar
+            if let banner = attention {
+                Text(banner)
+                    .font(.body)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 10)
+                    .background(Booth.raised)
+            }
             GeometryReader { geo in
                 let wide = geo.size.width >= 1180
                 HStack(spacing: 0) {
-                    sidebar.frame(width: geo.size.width < 1100 ? 280 : 320)
-                    Rectangle().fill(Booth.line).frame(width: 1)
+                    sidebar.frame(width: 280)
                     center
                     if model.stagePanelOpen && wide {
-                        Rectangle().fill(Booth.line).frame(width: 1)
-                        StageManagerPanel().frame(width: 300)
+                        StageManagerPanel().frame(width: 320)
                     }
                 }
                 .overlay(alignment: .trailing) {
                     if model.stagePanelOpen && !wide {
                         StageManagerPanel()
-                            .frame(width: 300)
+                            .frame(width: 320)
                             .background(Booth.panel)
                     }
                 }
@@ -258,210 +256,211 @@ struct LiveConsoleView: View {
         .background(Booth.background)
     }
 
-    private var topBar: some View {
-        HStack(spacing: 12) {
-            Text("STAGECUE").font(.boothMark).foregroundStyle(Booth.amber)
-            Text(model.document.title).font(.headline).lineLimit(1)
-            Spacer()
-            if let scene = model.currentScene {
-                Text("\(scene.id) \(scene.title)")
-                    .font(.boothCue)
-                    .lineLimit(1)
-            }
-            Text(model.session.outputArmed ? "Proiettore armato" : "Senza proiettore")
-                .font(.callout)
-            Text(model.audioOutputName).font(.callout).foregroundStyle(Booth.muted).lineLimit(1)
-            Text(phaseLabel).font(.callout.weight(.semibold)).foregroundStyle(Booth.amber)
-            Button(model.stagePanelOpen ? "Chiudi palco" : "Palco") {
-                model.stagePanelOpen.toggle()
-            }
-            .help("Apre il pannello del direttore di scena. Non manda in onda nulla.")
+    private var attention: String? {
+        switch model.session.phase {
+        case .fault:
+            return "L’audio si è interrotto. Controlla l’impianto, poi conferma."
+        case .suspended:
+            return "Il proiettore non c’è più. Ricollegalo, poi riapri l’uscita."
+        default:
+            return nil
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(Booth.panel)
     }
 
-    private var phaseLabel: String {
-        switch model.session.phase {
-        case .live: return "LIVE"
-        case .ready: return "PRONTO"
-        case .fault: return "AUDIO"
-        case .suspended: return "SOSPESO"
-        default: return model.session.phase.rawValue.uppercased()
+    private var topBar: some View {
+        HStack(spacing: 16) {
+            if let scene = model.currentScene {
+                Text(scene.title)
+                    .font(.headline)
+                    .lineLimit(1)
+            }
+            Spacer()
+            if model.session.rehearsalWithoutOutput {
+                Text("Prova")
+                    .font(.callout)
+                    .foregroundStyle(Booth.muted)
+            }
+            Button(model.stagePanelOpen ? "Nascondi" : "Note") {
+                model.stagePanelOpen.toggle()
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Booth.muted)
+            .help("Note di scena. Non manda in onda nulla.")
         }
+        .padding(.horizontal, 22)
+        .padding(.vertical, 14)
     }
 
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 0) {
-            TextField("Cerca cue", text: $query)
-                .textFieldStyle(.roundedBorder)
-                .padding(10)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    let cues = filtered
+                    let cues = model.document.cues
                     ForEach(Array(cues.enumerated()), id: \.element.id) { index, cue in
                         if index == 0 || cues[index - 1].section != cue.section {
-                            Text(cue.section.uppercased())
-                                .font(.boothSection)
+                            Text(cue.section)
+                                .font(.caption)
                                 .foregroundStyle(Booth.muted)
-                                .padding(.horizontal, 12)
-                                .padding(.top, 10)
+                                .padding(.horizontal, 18)
+                                .padding(.top, 18)
+                                .padding(.bottom, 4)
                         }
                         CueRow(cue: cue)
                     }
                 }
+                .padding(.bottom, 12)
             }
-            HStack {
-                Button("Arma") { model.dispatch(.armSelected) }
-                    .help("Invio. Cambia il prossimo cue, non lo manda in onda.")
-                Button("Salta") { model.dispatch(.skipArmed) }
-                Button("Ripeti") { model.dispatch(.replay) }
+            if model.session.selectedCueID != nil, model.session.selectedCueID != model.session.armedCueID {
+                Button("Poi questo") { model.dispatch(.armSelected) }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Booth.amber)
+                    .padding(.horizontal, 18)
+                    .padding(.bottom, 8)
+                    .help("Prepara il passaggio scelto. Non lo manda in onda.")
             }
-            .padding(8)
-        }
-        .background(Booth.panel)
-    }
-
-    private var filtered: [Cue] {
-        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return model.document.cues }
-        return model.document.cues.filter {
-            $0.id.localizedStandardContains(text) || $0.title.localizedStandardContains(text) || $0.section.localizedStandardContains(text)
         }
     }
 
     private var center: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 12) {
-                previewColumn(title: "IN ONDA", player: model.previewLive ? model.engine.videoPlayer : nil, image: model.engine.currentImage, caption: onAirCaption)
-                if !model.stagePanelOpen {
-                    previewColumn(title: "PROSSIMO", player: nil, image: nextThumb, caption: nextCaption)
-                }
-            }
+        VStack(alignment: .leading, spacing: 22) {
+            ProgramSurface(
+                player: model.previewLive ? model.engine.videoPlayer : nil,
+                image: model.engine.currentImage
+            )
+            .background(Color.black)
+            .aspectRatio(16 / 9, contentMode: .fit)
             .frame(maxHeight: .infinity)
-            VStack(alignment: .leading, spacing: 6) {
-                Text("QUANDO PREMERE GO")
-                    .font(.boothSection)
-                    .foregroundStyle(Booth.amber)
-                Text(model.session.armedCueID.flatMap { model.document.cue($0)?.trigger } ?? "Nessun cue armato.")
+            VStack(alignment: .leading, spacing: 8) {
+                Text(onAirCaption)
+                    .font(.callout)
+                    .foregroundStyle(Booth.muted)
+                if let title = armedCue?.title {
+                    Text(title)
+                        .font(.title3)
+                }
+                Text(armedCue?.trigger ?? "Scaletta finita.")
                     .font(.boothPrompt)
                     .fixedSize(horizontal: false, vertical: true)
-                if let hint = model.session.armedCueID.flatMap({ model.document.cue($0)?.stopHint }), !hint.isEmpty {
-                    Text("DOPO: \(hint)").font(.callout).foregroundStyle(Booth.muted)
+                if let hint = armedCue?.stopHint, !hint.isEmpty {
+                    Text(ShowCopy.clean(hint))
+                        .font(.body)
+                        .foregroundStyle(Booth.muted)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                audioLine
-                Text(model.status).font(.callout).foregroundStyle(Booth.muted).lineLimit(2)
+                if let sound = soundLine {
+                    Text(sound)
+                        .font(.callout)
+                        .foregroundStyle(Booth.muted)
+                }
             }
         }
-        .padding(14)
+        .padding(.horizontal, 28)
+        .padding(.bottom, 8)
         .id(model.previewRevision)
     }
 
-    private func previewColumn(title: String, player: AVPlayer?, image: NSImage?, caption: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.boothSection).foregroundStyle(title == "IN ONDA" ? Booth.tally : Booth.muted)
-            ProgramSurface(player: player, image: image)
-                .background(Color.black)
-                .aspectRatio(16 / 9, contentMode: .fit)
-                .overlay(Rectangle().stroke(Booth.line, lineWidth: 1))
-            Text(caption).font(.boothCue).lineLimit(2)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    private var armedCue: Cue? {
+        model.session.armedCueID.flatMap { model.document.cue($0) }
     }
 
     private var onAirCaption: String {
         switch model.session.visual {
         case .black: return "Nero"
-        case .loading(let id): return "\(id) · carico"
-        case .playing(let id): return timeCaption(id)
-        case .paused(let id): return "\(id) · in pausa"
-        case .held(let id): return "\(id) · fermo sull'ultimo frame"
-        case .error(let id, let message): return "\(id) · \(message)"
+        case .loading: return "Un momento"
+        case .playing: return remaining
+        case .paused: return "In pausa"
+        case .held: return "Fermo sull’ultima immagine"
+        case .error: return "Non parte"
         }
     }
 
-    private func timeCaption(_ id: String) -> String {
-        guard model.currentDuration > 0 else { return "\(id) · in onda" }
+    private var remaining: String {
+        guard model.currentDuration > 0 else { return "In onda" }
         let left = max(0, model.currentDuration - model.currentTime)
-        return "\(id) · \(Self.clock.string(from: left) ?? "")"
+        return Self.clock.string(from: left).map { "Ancora \($0)" } ?? "In onda"
     }
 
-    private var nextCaption: String {
-        guard let id = model.session.armedCueID, let cue = model.document.cue(id) else { return "Fine scaletta" }
-        return "\(id) · \(cue.title)"
-    }
-
-    private var nextThumb: NSImage? {
-        guard let id = model.session.armedCueID else { return nil }
-        return model.thumbnails[id]
-    }
-
-    private var audioLine: some View {
-        HStack(spacing: 12) {
-            channel("Musica", model.session.music)
-            channel("Effetto", model.session.effect)
-            if model.session.videoSilenced { Text("Video in muto").font(.callout) }
-        }
-    }
-
-    private func channel(_ name: String, _ state: ChannelProgram) -> some View {
-        let label: String
-        switch state {
-        case .idle: label = "\(name): fermo"
-        case .playing(let id): label = "\(name) attiva: \(id)"
-        case .fading(let id): label = "\(name) in chiusura: \(id)"
-        }
-        return Text(label).font(.callout)
+    private var soundLine: String? {
+        var parts: [String] = []
+        if case .playing = model.session.music { parts.append("Musica") }
+        if case .fading = model.session.music { parts.append("Musica in chiusura") }
+        if case .playing = model.session.effect { parts.append("Effetto") }
+        if case .fading = model.session.effect { parts.append("Effetto in chiusura") }
+        if model.session.videoSilenced { parts.append("Filmato senza audio") }
+        return parts.isEmpty ? nil : parts.joined(separator: "  ·  ")
     }
 
     private var footer: some View {
-        HStack(spacing: 8) {
-            transport("NERO", help: "N. Nero e audio del video fermi. La musica indipendente resta.") { model.dispatch(.black) }
-            transport("STOP TUTTO", help: "Esc. Nero, silenzio, non avanza.") { model.dispatch(.stopAll) }
-            transport(model.session.videoPaused ? "RIPRENDI" : "PAUSA", help: "Pausa solo il video, non la musica indipendente.") { model.dispatch(.togglePause) }
+        HStack(spacing: 16) {
+            Button("Nero") { model.dispatch(.black) }
+                .buttonStyle(.plain)
+                .help("Immagine nera. La musica indipendente resta.")
+            Button("Ferma") { model.dispatch(.stopAll) }
+                .buttonStyle(.plain)
+                .foregroundStyle(Booth.muted)
+                .help("Nero e silenzio. Non avanza.")
+            Button(model.session.videoPaused ? "Riprendi" : "Pausa") { model.dispatch(.togglePause) }
+                .buttonStyle(.plain)
+                .foregroundStyle(Booth.muted)
+                .help("Mette in pausa solo il filmato.")
+            Button("Silenzio") { model.dispatch(.stopAudio) }
+                .buttonStyle(.plain)
+                .foregroundStyle(Booth.muted)
+                .help("Ferma musica ed effetti. L’immagine resta.")
+            Spacer(minLength: 12)
+            prominent
+            Spacer(minLength: 12)
+            Slider(value: Binding(
+                get: { model.session.masterGain },
+                set: { model.dispatch(.setMasterGain($0)) }
+            ), in: 0...1) { Text("Volume") }
+                .frame(width: 88)
+                .accessibilityLabel("Volume")
+            Button(model.session.muted ? "Suono no" : "Suono") { model.dispatch(.setMuted(!model.session.muted)) }
+                .buttonStyle(.plain)
+                .foregroundStyle(Booth.muted)
+            Menu {
+                Button("Salta") { model.dispatch(.skipArmed) }
+                Button("Ripeti") { model.dispatch(.replay) }
+                Divider()
+                Button("Chiudi lo spettacolo") { confirmEnd() }
+            } label: {
+                Text("Altro")
+                    .foregroundStyle(Booth.muted)
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+        }
+        .padding(.horizontal, 22)
+        .padding(.vertical, 14)
+    }
+
+    @ViewBuilder
+    private var prominent: some View {
+        if model.session.phase == .suspended {
+            BoothButton(title: "Riapri", prominent: true) { model.rearmOutput() }
+        } else if model.session.phase == .fault {
+            BoothButton(title: "Audio a posto", prominent: true) { model.confirmAudioReady() }
+        } else {
             Button { model.dispatch(.go) } label: {
-                Text(model.goLabel)
+                Text("Vai")
                     .font(.boothGO)
-                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .frame(minWidth: 220, minHeight: 56)
             }
             .buttonStyle(.borderedProminent)
             .tint(Booth.amber)
             .foregroundStyle(.black)
             .disabled(model.session.armedCueID == nil)
-            .help("Spazio o freccia destra. Una pressione, un cue. Non cambia scena.")
+            .help("Una pressione, un passaggio. Non cambia scena.")
             .accessibilityLabel("Vai")
-            .accessibilityHint(model.goLabel)
-            transport("STOP AUDIO", help: "S. Ferma musica ed effetti e silenzia il video, l'immagine resta.") { model.dispatch(.stopAudio) }
-            Slider(value: Binding(
-                get: { model.session.masterGain },
-                set: { model.dispatch(.setMasterGain($0)) }
-            ), in: 0...1) { Text("Volume") }
-                .frame(width: 90)
-            Button(model.session.muted ? "MUTO" : "AUDIO") { model.dispatch(.setMuted(!model.session.muted)) }
-            if model.session.phase == .suspended {
-                Button("Riarma") { model.rearmOutput() }
-            }
-            if model.session.phase == .fault {
-                Button("Audio ok") { model.confirmAudioReady() }
-            }
-            Button("Chiudi") { confirmEnd() }
+            .accessibilityHint(armedCue?.title ?? "Scaletta finita")
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(Booth.panel)
-    }
-
-    private func transport(_ title: String, help: String, action: @escaping () -> Void) -> some View {
-        Button(title, action: action)
-            .help(help)
-            .frame(minHeight: 44)
     }
 
     private func confirmEnd() {
         let alert = NSAlert()
         alert.messageText = "Chiudere lo spettacolo?"
-        alert.informativeText = "Schermo nero, audio fermo, proiettore chiuso."
+        alert.informativeText = "Lo schermo diventa nero e l’audio si ferma."
         alert.addButton(withTitle: "Chiudi")
         alert.addButton(withTitle: "Resta")
         guard alert.runModal() == .alertFirstButtonReturn else { return }
@@ -481,92 +480,66 @@ struct CueRow: View {
     @Environment(AppModel.self) private var model
     let cue: Cue
 
+    private var armed: Bool { model.session.armedCueID == cue.id }
+
     var body: some View {
         let selected = model.session.selectedCueID == cue.id
-        let armed = model.session.armedCueID == cue.id
         Button {
             model.dispatch(.select(cue.id))
         } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: symbol)
-                    .foregroundStyle(tint)
-                    .frame(width: 16)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(cue.id)  \(cue.title)")
-                        .font(.boothCue)
-                        .foregroundStyle(cue.enabled ? Booth.ink : Booth.muted)
-                    Text(mark)
-                        .font(.caption)
-                        .foregroundStyle(Booth.muted)
-                }
+            HStack(spacing: 10) {
+                Circle()
+                    .fill(dot)
+                    .frame(width: 6, height: 6)
+                    .opacity(showDot ? 1 : 0)
+                Text(cue.title)
+                    .font(.body)
+                    .foregroundStyle(rowColor)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 7)
             .background(selected ? Booth.raised : Color.clear)
-            .overlay(alignment: .leading) {
-                if armed { Rectangle().fill(Booth.amber).frame(width: 3) }
-            }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(cue.id) \(cue.title), \(mark)")
+        .accessibilityLabel("\(cue.title), \(mark)")
+        .opacity(cue.enabled && cue.availability != .placeholder ? 1 : 0.38)
     }
 
-    private var symbol: String {
-        if model.session.marks[cue.id] == .excluded { return "minus.circle" }
-        if !cue.enabled || cue.availability == .placeholder { return "circle.dashed" }
-        if playingID != nil { return "dot.radiowaves.left.and.right" }
-        if loadingID == cue.id { return "hourglass" }
-        if model.session.armedCueID == cue.id { return "arrow.right.circle" }
-        switch model.session.marks[cue.id] {
-        case .completed: return "checkmark"
-        case .skipped: return "forward.end"
-        case .error: return "exclamationmark.triangle"
-        case .excluded, .none: return "circle"
-        }
+    private var showDot: Bool {
+        armed || onAir || model.session.marks[cue.id] == .error
     }
 
-    private var playingID: String? {
+    private var dot: Color {
+        if onAir { return Booth.tally }
+        if model.session.marks[cue.id] == .error { return Booth.tally }
+        return Booth.amber
+    }
+
+    private var onAir: Bool {
         switch model.session.visual {
-        case .playing(let id), .paused(let id), .held(let id):
-            return id == cue.id ? id : nil
+        case .playing(let id), .paused(let id), .held(let id), .loading(let id):
+            return id == cue.id
         default:
-            return nil
+            return false
         }
     }
 
-    private var loadingID: String? {
-        if case .loading(let id) = model.session.visual { return id }
-        return nil
+    private var rowColor: Color {
+        if onAir { return Booth.ink }
+        if armed { return Booth.amber }
+        if model.session.marks[cue.id] == .completed { return Booth.muted }
+        return Booth.ink
     }
 
     private var mark: String {
-        if model.session.marks[cue.id] == .excluded { return "Escluso" }
-        if cue.availability == .placeholder { return "Segnaposto" }
-        if !cue.enabled { return "Spento" }
-        switch model.session.visual {
-        case .playing(let id) where id == cue.id: return "In onda"
-        case .paused(let id) where id == cue.id: return "In pausa"
-        case .held(let id) where id == cue.id: return "Ultimo frame"
-        case .loading(let id) where id == cue.id: return "In caricamento"
-        case .error(let id, _): return id == cue.id ? "Errore" : "Pronto"
-        default: break
-        }
-        if model.session.armedCueID == cue.id { return "Prossimo" }
-        switch model.session.marks[cue.id] {
-        case .completed: return "Fatto"
-        case .skipped: return "Saltato"
-        case .error: return "Errore"
-        case .excluded: return "Escluso"
-        case .none: return "Pronto"
-        }
-    }
-
-    private var tint: Color {
-        if model.session.armedCueID == cue.id { return Booth.amber }
-        if case .playing(let id) = model.session.visual, id == cue.id { return Booth.tally }
-        return Booth.muted
+        if model.session.marks[cue.id] == .excluded { return "Saltato" }
+        if !cue.enabled || cue.availability == .placeholder { return "Spento" }
+        if onAir { return "In onda" }
+        if armed { return "Prossimo" }
+        return "In scaletta"
     }
 }
 
@@ -575,105 +548,169 @@ struct StageManagerPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("PALCO").font(.boothSection).foregroundStyle(Booth.amber)
-                Spacer()
-                Button("Chiudi") { model.stagePanelOpen = false }
-                    .font(.callout)
-            }
-            .padding(12)
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Avanza scena non tocca audio né video, e non preme GO.")
-                        .font(.callout)
-                        .foregroundStyle(Booth.muted)
-                    sceneBlock("ADESSO", model.currentScene)
-                    sceneBlock("DOPO", model.nextScene)
+                VStack(alignment: .leading, spacing: 22) {
                     if let scene = model.currentScene {
-                        if scene.needsConfirmation {
-                            Text("DA CONFERMARE")
-                                .font(.boothSection)
-                                .foregroundStyle(Booth.tally)
-                            Text(scene.confirmationNote).font(.callout)
+                        VStack(alignment: .leading, spacing: 6) {
+                            if let time = scene.indicativeTime, !time.isEmpty {
+                                Text(time)
+                                    .font(.callout)
+                                    .foregroundStyle(Booth.amber)
+                            }
+                            Text(scene.title)
+                                .font(.title2)
+                            if !scene.sceneDescription.isEmpty {
+                                Text(ShowCopy.clean(scene.sceneDescription))
+                                    .font(.body)
+                                    .foregroundStyle(Booth.muted)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
-                        labeled("Attacco", scene.startSignal)
-                        labeled("Fine", scene.endSignal)
-                        labeled("Entrata", scene.entrance)
-                        labeled("Uscita", scene.exit)
-                        labeled("Luci", scene.lightingNotes)
-                        labeled("Microfoni", scene.micNotes)
-                        labeled("Effetti", scene.effectsNotes)
-                        if !scene.artists.isEmpty { labeled("In scena", scene.artists.joined(separator: ", ")) }
-                        if !scene.narrators.isEmpty { labeled("Voce", scene.narrators.joined(separator: ", ")) }
-                        Text("PROMEMORIA")
-                            .font(.boothSection)
-                            .foregroundStyle(Booth.muted)
-                        Text("Non blocca il GO.").font(.caption).foregroundStyle(Booth.muted)
-                        ForEach(scene.checklist) { item in
-                            Button {
-                                model.dispatch(.toggleCheck(item.id))
-                            } label: {
-                                HStack(alignment: .top) {
-                                    Image(systemName: model.session.checkedItemIDs.contains(item.id) ? "checkmark.square" : "square")
-                                    Text(item.text).font(.callout).multilineTextAlignment(.leading)
+                        if scene.needsConfirmation {
+                            let note = ShowCopy.clean(scene.confirmationNote)
+                            if !note.isEmpty {
+                                Text(note)
+                                    .font(.callout)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        notes(scene)
+                        if !scene.checklist.isEmpty {
+                            VStack(alignment: .leading, spacing: 8) {
+                                ForEach(scene.checklist) { item in
+                                    let text = ShowCopy.clean(item.text)
+                                    if !text.isEmpty {
+                                        Button {
+                                            model.dispatch(.toggleCheck(item.id))
+                                        } label: {
+                                            HStack(alignment: .top, spacing: 8) {
+                                                Image(systemName: model.session.checkedItemIDs.contains(item.id) ? "checkmark.square" : "square")
+                                                    .foregroundStyle(Booth.muted)
+                                                Text(text)
+                                                    .font(.callout)
+                                                    .multilineTextAlignment(.leading)
+                                                    .foregroundStyle(model.session.checkedItemIDs.contains(item.id) ? Booth.muted : Booth.ink)
+                                            }
+                                        }
+                                        .buttonStyle(.plain)
+                                        .accessibilityLabel(text)
+                                    }
                                 }
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(item.text)
-                            .accessibilityHint("Promemoria. Non blocca il GO.")
                         }
                         if !scene.props.isEmpty {
-                            Text("OGGETTI").font(.boothSection).foregroundStyle(Booth.muted)
-                            ForEach(scene.props) { prop in
-                                Text("\(phaseName(prop.phase)): \(prop.name)\(prop.assignee.map { " — \($0)" } ?? "")")
-                                    .font(.callout)
+                            VStack(alignment: .leading, spacing: 4) {
+                                ForEach(scene.props) { prop in
+                                    Text(propLine(prop))
+                                        .font(.callout)
+                                        .foregroundStyle(Booth.muted)
+                                }
+                            }
+                        }
+                    }
+                    if let next = model.nextScene {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Poi")
+                                .font(.caption)
+                                .foregroundStyle(Booth.muted)
+                            Text(next.title)
+                                .font(.body)
+                            if let time = next.indicativeTime, !time.isEmpty {
+                                Text(time)
+                                    .font(.caption)
+                                    .foregroundStyle(Booth.muted)
                             }
                         }
                     }
                 }
-                .padding(.horizontal, 12)
-                .padding(.bottom, 12)
+                .padding(22)
             }
             HStack {
-                Button("Scena precedente") { model.dispatch(.retreatScene) }
-                    .help("Opzione freccia sinistra. Non cambia audio né video.")
-                Button("Scena successiva") { model.dispatch(.advanceScene) }
-                    .help("Opzione freccia destra. Non cambia audio né video.")
+                Button("Indietro") { model.dispatch(.retreatScene) }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Booth.muted)
+                    .help("Scena precedente. Audio e video restano come sono.")
+                Spacer()
+                Button("Avanti") { model.dispatch(.advanceScene) }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Booth.ink)
+                    .help("Scena successiva. Audio e video restano come sono.")
             }
-            .padding(10)
+            .padding(.horizontal, 22)
+            .padding(.vertical, 14)
         }
         .background(Booth.panel)
         .accessibilityElement(children: .contain)
     }
 
-    private func sceneBlock(_ label: String, _ scene: StageCueKit.Scene?) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.boothSection).foregroundStyle(Booth.muted)
-            if let scene {
-                Text(scene.indicativeTime ?? "—").font(.boothCue).foregroundStyle(Booth.amber)
-                Text(scene.title).font(.headline)
-                Text(scene.sceneDescription).font(.callout).foregroundStyle(Booth.muted)
-                if !scene.durationNote.isEmpty {
-                    Text(scene.durationNote).font(.caption).foregroundStyle(Booth.muted)
+    @ViewBuilder
+    private func notes(_ scene: StageCueKit.Scene) -> some View {
+        let rows: [(String, String)] = [
+            ("Quando", scene.startSignal),
+            ("Fine", scene.endSignal),
+            ("Entrata", scene.entrance),
+            ("Uscita", scene.exit),
+            ("Luci", scene.lightingNotes),
+            ("Microfoni", scene.micNotes),
+            ("Effetti", scene.effectsNotes)
+        ]
+        let filled = rows.compactMap { label, value -> (String, String)? in
+            let text = ShowCopy.clean(value)
+            return text.isEmpty ? nil : (label, text)
+        }
+        if !filled.isEmpty || !scene.artists.isEmpty || !scene.narrators.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                if !scene.artists.isEmpty {
+                    Text(scene.artists.joined(separator: ", "))
+                        .font(.callout)
                 }
-            } else {
-                Text("Nessuna scena.").foregroundStyle(Booth.muted)
+                if !scene.narrators.isEmpty {
+                    Text(scene.narrators.joined(separator: ", "))
+                        .font(.callout)
+                        .foregroundStyle(Booth.muted)
+                }
+                ForEach(filled, id: \.0) { label, text in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(label)
+                            .font(.caption)
+                            .foregroundStyle(Booth.muted)
+                        Text(text)
+                            .font(.callout)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
         }
     }
 
-    private func labeled(_ title: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title.uppercased()).font(.boothSection).foregroundStyle(Booth.muted)
-            Text(value.isEmpty ? "Non indicato nel copione." : value).font(.callout)
+    private func propLine(_ prop: PropItem) -> String {
+        let phase: String
+        switch prop.phase {
+        case .prepare: phase = "Preparare"
+        case .place: phase = "In scena"
+        case .strike: phase = "Via"
         }
+        if let who = prop.assignee, !who.isEmpty {
+            return "\(phase) \(prop.name), \(who)"
+        }
+        return "\(phase) \(prop.name)"
     }
+}
 
-    private func phaseName(_ phase: PropPhase) -> String {
-        switch phase {
-        case .prepare: return "Preparare"
-        case .place: return "In scena"
-        case .strike: return "Via"
+enum ShowCopy {
+    static func clean(_ text: String) -> String {
+        var value = text
+        let patterns = [
+            #"\b[PSB]\d{2,3}\b"#,
+            #"\bD\d+\b"#,
+            #"\S+\.(mp4|mov|m4v|mp3|wav|m4a|png|jpg|jpeg|json|txt)"#
+        ]
+        for pattern in patterns {
+            value = value.replacingOccurrences(of: pattern, with: "", options: .regularExpression)
         }
+        value = value.replacingOccurrences(of: #"\s{2,}"#, with: " ", options: .regularExpression)
+        value = value.replacingOccurrences(of: #"\s+([,.;:])"#, with: "$1", options: .regularExpression)
+        value = value.replacingOccurrences(of: #"([,.;:]){2,}"#, with: "$1", options: .regularExpression)
+        return value.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

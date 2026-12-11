@@ -21,7 +21,6 @@ struct EditorView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("STAGECUE").font(.boothMark).foregroundStyle(Booth.amber)
                 Text(model.document.title).font(.headline)
                 Spacer()
                 Button("Preparazione") {
@@ -29,29 +28,36 @@ struct EditorView: View {
                     commitCue()
                     model.dispatch(.setPhase(.preflight))
                 }
+                .buttonStyle(.plain)
                 Button("Annulla") { model.undo() }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Booth.muted)
                 Button("Salva") {
                     commitScene()
                     commitCue()
                     model.saveShow()
                 }
-                Button("Home") {
+                .buttonStyle(.plain)
+                .foregroundStyle(Booth.muted)
+                Button("Esci") {
                     commitScene()
                     commitCue()
                     model.desk = .home
                 }
+                .buttonStyle(.plain)
+                .foregroundStyle(Booth.muted)
             }
-            .padding(12)
-            .background(Booth.panel)
+            .padding(.horizontal, 22)
+            .padding(.vertical, 14)
             HStack(spacing: 0) {
                 List(selection: showScenes ? Binding(get: { sceneID }, set: { selectScene($0) }) : Binding(get: { cueID }, set: { selectCue($0) })) {
                     if showScenes {
                         ForEach(model.document.scenes) { scene in
-                            Text("\(scene.id)  \(scene.title)").tag(Optional(scene.id))
+                            Text(scene.title).tag(Optional(scene.id))
                         }
                     } else {
                         ForEach(model.document.cues) { cue in
-                            Text("\(cue.id)  \(cue.title)").tag(Optional(cue.id))
+                            Text(cue.title).tag(Optional(cue.id))
                         }
                     }
                 }
@@ -62,26 +68,25 @@ struct EditorView: View {
                 .padding(16)
             }
             HStack {
-                Button(showScenes ? "Cue" : "Scene") { showScenes.toggle() }
+                Button(showScenes ? "Passaggi" : "Scene") { showScenes.toggle() }
                 if showScenes {
                     Button("Nuova scena") { addScene() }
                     Button("Su") { moveScene(-1) }
                     Button("Giù") { moveScene(1) }
                     Button("Elimina scena") { deleteScene() }
                 } else {
-                    Button("Cue nero") { addCue(kind: .black) }
-                    Button("Audio su nero") { addCue(kind: .audio) }
-                    Button("Importa file…") { model.importFiles() }
+                    Button("Nero") { addCue(kind: .black) }
+                    Button("Suono") { addCue(kind: .audio) }
+                    Button("Importa filmato…") { model.importFiles() }
                     Button("Su") { moveCue(-1) }
                     Button("Giù") { moveCue(1) }
                     Button("Duplica") { duplicateCue() }
-                    Button("Elimina cue") { deleteCue() }
+                    Button("Elimina") { deleteCue() }
                 }
                 Spacer()
-                Text(model.status).font(.callout).foregroundStyle(Booth.muted).lineLimit(1)
             }
-            .padding(10)
-            .background(Booth.panel)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
         }
         .onAppear {
             if sceneID == nil { selectScene(model.document.scenes.first?.id) }
@@ -133,19 +138,16 @@ struct EditorView: View {
             Button("Aggiungi oggetto") {
                 draft.props.append(PropItem(id: "p-\(UUID().uuidString.prefix(6))", name: "", phase: .prepare))
             }
-            Text("Cue di questa scena").font(.boothSection).foregroundStyle(Booth.muted)
+            Text("Passaggi di questa scena").font(.boothSection).foregroundStyle(Booth.muted)
             ForEach(model.document.cues) { cue in
-                Toggle("\(cue.id) \(cue.title)", isOn: cueMembership(cue.id))
+                Toggle(cue.title, isOn: cueMembership(cue.id))
             }
-            Text("I segni di spunta sono promemoria: in spettacolo non bloccano il GO.")
-                .font(.caption)
-                .foregroundStyle(Booth.muted)
         }
     }
 
     private var cueForm: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Cue \(cueDraft.id)").font(.boothSection).foregroundStyle(Booth.amber)
+            Text(cueDraft.title.isEmpty ? "Passaggio" : cueDraft.title).font(.title3)
             field("Sezione", text: $cueDraft.section)
             field("Titolo", text: $cueDraft.title)
             field("Battuta", text: $cueDraft.trigger, axis: .vertical)
@@ -153,9 +155,11 @@ struct EditorView: View {
             field("Note", text: $cueDraft.notes, axis: .vertical)
             Toggle("Attivo nella sequenza", isOn: $cueDraft.enabled)
             Picker("Disponibilità", selection: $cueDraft.availability) {
-                ForEach([CueAvailability.normal, .proposal, .optional, .reserve, .placeholder], id: \.self) { value in
-                    Text(value.rawValue).tag(value)
-                }
+                Text("In scaletta").tag(CueAvailability.normal)
+                Text("Proposta").tag(CueAvailability.proposal)
+                Text("Facoltativo").tag(CueAvailability.optional)
+                Text("Riserva").tag(CueAvailability.reserve)
+                Text("Non usare").tag(CueAvailability.placeholder)
             }
             Picker("Immagine", selection: $cueDraft.visual.action) {
                 Text("Tieni").tag(VisualKind.keep)
@@ -170,9 +174,18 @@ struct EditorView: View {
                 Text("Loop").tag(EndPolicy.loop)
                 Text("Segui").tag(EndPolicy.follow)
             }
-            field("File", text: Binding(get: { cueDraft.visual.file ?? "" }, set: { cueDraft.visual.file = $0.isEmpty ? nil : $0 }))
             HStack {
-                Text("Gain video")
+                Text(cueDraft.visual.file == nil ? "Nessun filmato" : "Filmato collegato")
+                    .foregroundStyle(Booth.muted)
+                Spacer()
+                if cueDraft.visual.file != nil {
+                    Button("Stacca") { cueDraft.visual.file = nil }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Booth.muted)
+                }
+            }
+            HStack {
+                Text("Volume del filmato")
                 Slider(value: $cueDraft.visual.gain, in: 0...1)
             }
             Text("Audio").font(.boothSection).foregroundStyle(Booth.muted)
@@ -287,7 +300,7 @@ struct EditorView: View {
 
     private func deleteScene() {
         guard let id = sceneID else { return }
-        confirm("Eliminare la scena \(id)?") {
+        confirm("Eliminare questa scena?") {
             model.edit { $0.scenes.removeAll { $0.id == id } }
             selectScene(model.document.scenes.first?.id)
         }
@@ -295,7 +308,7 @@ struct EditorView: View {
 
     private func deleteCue() {
         guard let id = cueID else { return }
-        confirm("Eliminare il cue \(id)?") {
+        confirm("Eliminare questo passaggio?") {
             model.edit { show in
                 show.cues.removeAll { $0.id == id }
                 for index in show.scenes.indices {
