@@ -31,6 +31,11 @@ public struct CueCommit: Equatable, Sendable {
     public var effectBefore: ChannelProgram
 }
 
+public enum MasterGain {
+    public static let unity = 1.0
+    public static let maximum = 1.5
+}
+
 public struct ShowSession: Equatable, Sendable {
     public var phase: SessionPhase
     public var selectedCueID: String?
@@ -405,7 +410,7 @@ public enum ShowReducer {
             return ReduceResult(session: state)
 
         case .setMasterGain(let gain):
-            state.masterGain = min(1, max(0, gain))
+            state.masterGain = min(MasterGain.maximum, max(0, gain))
             return ReduceResult(session: state)
 
         case .setMuted(let muted):

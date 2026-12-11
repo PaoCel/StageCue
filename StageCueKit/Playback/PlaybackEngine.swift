@@ -63,7 +63,7 @@ public final class PlaybackEngine {
     public init() {}
 
     public func setMaster(_ gain: Double, muted: Bool) {
-        master = min(1, max(0, gain))
+        master = min(MasterGain.maximum, max(0, gain))
         self.muted = muted
         applyVolumes()
     }
@@ -458,14 +458,48 @@ public final class PlaybackEngine {
     }
 
     private func applyVolumes() {
-        videoPlayer?.volume = videoSilenced ? 0 : volume(videoGain)
-        musicPlayer?.volume = volume(musicGain, envelope: musicEnvelope)
-        effectPlayer?.volume = volume(effectGain, envelope: effectEnvelope)
+        apply(level: videoSilenced ? 0 : volume(videoGain), to: videoPlayer)
+        apply(level: volume(musicGain, envelope: musicEnvelope), to: musicPlayer)
+        apply(level: volume(effectGain, envelope: effectEnvelope), to: effectPlayer)
+    }
+
+    /// Up to 100% is the player volume. Above that, the mix boosts the same way a desk above unity does.
+    private func apply(level: Float, to player: AVPlayer?) {
+        guard let player else { return }
+        if level <= 1 {
+            player.volume = max(0, level)
+            for item in items(of: player) where item.audioMix != nil {
+                item.audioMix = nil
+            }
+            return
+        }
+        player.volume = 1
+        for item in items(of: player) {
+            let tracks = item.tracks.compactMap(\.assetTrack).filter { $0.mediaType == .audio }
+            let mix = AVMutableAudioMix()
+            if tracks.isEmpty {
+                let input = AVMutableAudioMixInputParameters()
+                input.setVolume(level, at: .zero)
+                mix.inputParameters = [input]
+            } else {
+                mix.inputParameters = tracks.map { track in
+                    let input = AVMutableAudioMixInputParameters(track: track)
+                    input.setVolume(level, at: .zero)
+                    return input
+                }
+            }
+            item.audioMix = mix
+        }
+    }
+
+    private func items(of player: AVPlayer) -> [AVPlayerItem] {
+        if let queue = player as? AVQueuePlayer { return queue.items() }
+        return player.currentItem.map { [$0] } ?? []
     }
 
     private func volume(_ gain: Double, envelope: Double = 1) -> Float {
         if muted { return 0 }
-        return Float(min(1, max(0, master * gain * envelope)))
+        return Float(min(MasterGain.maximum, max(0, master * gain * envelope)))
     }
 }
 

@@ -136,6 +136,16 @@ final class ReducerTests: XCTestCase {
         XCTAssertEqual(future?["on"] as? Bool, false)
     }
 
+    func testMasterGainBoostsPastUnity() {
+        let show = fixture()
+        let unity = ShowReducer.reduce(show: show, session: .opening(show), command: .setMasterGain(MasterGain.unity))
+        XCTAssertEqual(unity.session.masterGain, 1)
+        let boosted = ShowReducer.reduce(show: show, session: unity.session, command: .setMasterGain(MasterGain.maximum))
+        XCTAssertEqual(boosted.session.masterGain, 1.5)
+        let capped = ShowReducer.reduce(show: show, session: boosted.session, command: .setMasterGain(3))
+        XCTAssertEqual(capped.session.masterGain, MasterGain.maximum)
+    }
+
     func testPathRules() throws {
         let root = FileManager.default.temporaryDirectory.appending(path: "stagecue-path-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

@@ -254,6 +254,8 @@ struct LiveConsoleView: View {
             footer
         }
         .background(Booth.background)
+        .onAppear { model.refreshThumbnail() }
+        .onChange(of: model.session.armedCueID) { _, _ in model.refreshThumbnail() }
     }
 
     private var attention: String? {
@@ -322,45 +324,81 @@ struct LiveConsoleView: View {
     }
 
     private var center: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            ProgramSurface(
-                player: model.previewLive ? model.engine.videoPlayer : nil,
-                image: model.engine.currentImage
-            )
-            .background(Color.black)
-            .aspectRatio(16 / 9, contentMode: .fit)
-            .frame(maxHeight: .infinity)
-            VStack(alignment: .leading, spacing: 8) {
-                Text(onAirCaption)
-                    .font(.callout)
-                    .foregroundStyle(Booth.muted)
-                if let title = armedCue?.title {
-                    Text(title)
-                        .font(.title3)
-                }
-                Text(armedCue?.trigger ?? "Scaletta finita.")
-                    .font(.boothPrompt)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let hint = armedCue?.stopHint, !hint.isEmpty {
-                    Text(ShowCopy.clean(hint))
-                        .font(.body)
-                        .foregroundStyle(Booth.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if let sound = soundLine {
-                    Text(sound)
-                        .font(.callout)
-                        .foregroundStyle(Booth.muted)
-                }
+        HStack(alignment: .top, spacing: 20) {
+            monitor("Adesso", tint: Booth.tally, caption: nowTitle, detail: nowDetail) {
+                ProgramSurface(
+                    player: model.previewLive ? model.engine.videoPlayer : nil,
+                    image: model.engine.currentImage
+                )
+                .background(Color.black)
+            }
+            monitor("Dopo", tint: Booth.amber, caption: armedCue?.title ?? "Fine", detail: nextDetail) {
+                nextPicture
             }
         }
-        .padding(.horizontal, 28)
-        .padding(.bottom, 8)
+        .padding(.horizontal, 22)
+        .padding(.vertical, 8)
         .id(model.previewRevision)
+    }
+
+    private func monitor<Picture: View>(_ title: String, tint: Color, caption: String, detail: String, @ViewBuilder picture: () -> Picture) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(tint)
+            picture()
+                .aspectRatio(16 / 9, contentMode: .fit)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color.black)
+                .overlay(Rectangle().stroke(tint.opacity(0.85), lineWidth: 2))
+            Text(caption)
+                .font(.title3)
+                .lineLimit(2)
+            Text(detail)
+                .font(.body)
+                .foregroundStyle(Booth.muted)
+                .lineLimit(3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    @ViewBuilder
+    private var nextPicture: some View {
+        if let cue = armedCue, cue.visual.action != .black, let image = model.thumbnails[cue.id] {
+            Image(nsImage: image)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+        } else {
+            Color.black
+        }
     }
 
     private var armedCue: Cue? {
         model.session.armedCueID.flatMap { model.document.cue($0) }
+    }
+
+    private var nowDetail: String {
+        if let sound = soundLine { return "\(onAirCaption)  ·  \(sound)" }
+        return onAirCaption
+    }
+
+    private var nowTitle: String {
+        switch model.session.visual {
+        case .black:
+            return "Nero"
+        case .loading(let id), .playing(let id), .paused(let id), .held(let id), .error(let id, _):
+            return model.document.cue(id)?.title ?? "In onda"
+        }
+    }
+
+    private var nextDetail: String {
+        guard let cue = armedCue else { return "Scaletta finita." }
+        if cue.visual.action == .keep { return "L’immagine resta. \(ShowCopy.clean(cue.trigger))" }
+        if cue.visual.action == .black { return "Diventa nero. \(ShowCopy.clean(cue.trigger))" }
+        let hint = ShowCopy.clean(cue.stopHint)
+        let when = ShowCopy.clean(cue.trigger)
+        return hint.isEmpty ? when : "\(when) \(hint)"
     }
 
     private var onAirCaption: String {
@@ -410,12 +448,7 @@ struct LiveConsoleView: View {
             Spacer(minLength: 12)
             prominent
             Spacer(minLength: 12)
-            Slider(value: Binding(
-                get: { model.session.masterGain },
-                set: { model.dispatch(.setMasterGain($0)) }
-            ), in: 0...1) { Text("Volume") }
-                .frame(width: 88)
-                .accessibilityLabel("Volume")
+            VolumeSlider()
             Button(model.session.muted ? "Suono no" : "Suono") { model.dispatch(.setMuted(!model.session.muted)) }
                 .buttonStyle(.plain)
                 .foregroundStyle(Booth.muted)
@@ -694,6 +727,40 @@ struct StageManagerPanel: View {
             return "\(phase) \(prop.name), \(who)"
         }
         return "\(phase) \(prop.name)"
+    }
+}
+
+struct VolumeSlider: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let gain = model.session.masterGain
+        let percent = Int((gain * 100).rounded())
+        HStack(spacing: 8) {
+            Slider(value: Binding(
+                get: { model.session.masterGain },
+                set: { model.dispatch(.setMasterGain($0)) }
+            ), in: 0...MasterGain.maximum) { Text("Volume") }
+                .frame(minWidth: 280, maxWidth: 420)
+                .overlay(alignment: .leading) {
+                    GeometryReader { geo in
+                        let travel = max(geo.size.width - 16, 1)
+                        let x = 8 + travel * CGFloat(MasterGain.unity / MasterGain.maximum)
+                        Rectangle()
+                            .fill(Booth.ink.opacity(0.7))
+                            .frame(width: 1, height: 12)
+                            .position(x: x, y: geo.size.height / 2)
+                            .allowsHitTesting(false)
+                    }
+                }
+                .accessibilityLabel("Volume")
+                .accessibilityValue("\(percent) percento")
+            Text("\(percent)%")
+                .font(.callout.monospacedDigit())
+                .foregroundStyle(gain > MasterGain.unity + 0.01 ? Booth.amber : Booth.muted)
+                .frame(width: 48, alignment: .trailing)
+        }
+        .help("100% è il volume normale. Oltre, alza ancora.")
     }
 }
 
