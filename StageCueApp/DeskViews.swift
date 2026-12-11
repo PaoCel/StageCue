@@ -60,7 +60,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(model.recent, id: \.self) { path in
                         Button {
-                            model.open(url: URL(fileURLWithPath: path))
+                            model.openOntoDesk(url: URL(fileURLWithPath: path))
                         } label: {
                             Text(URL(fileURLWithPath: path).deletingLastPathComponent().lastPathComponent)
                                 .font(.body)

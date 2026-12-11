@@ -107,6 +107,9 @@ final class AppModel {
         displays = ScreenRegistry.current()
         selectedDisplayID = displays.first { !$0.isMain && !$0.mirrored }?.id
         ensureBundledShow()
+        if desk == .home {
+            openBundled()
+        }
     }
 
     func shutdown() {
@@ -175,7 +178,13 @@ final class AppModel {
             try? FileManager.default.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
             try? FileManager.default.copyItem(at: url, to: destination)
         }
-        open(url: destination)
+        openOntoDesk(url: destination)
+    }
+
+    func openOntoDesk(url: URL) {
+        open(url: url)
+        guard desk == .show, session.phase == .preflight else { return }
+        startRehearsal()
     }
 
     func open(url: URL) {

@@ -134,6 +134,9 @@ final class ReducerTests: XCTestCase {
         let raw = try JSONSerialization.jsonObject(with: data) as! [String: Any]
         let future = raw["futureFeature"] as? [String: Any]
         XCTAssertEqual(future?["on"] as? Bool, false)
+        let again = try ShowStore.load(data: data)
+        XCTAssertEqual(again.document.cues[0].visual.gain, 0)
+        XCTAssertEqual(again.document.cues[0].visual.transitionSeconds, 0)
     }
 
     func testDoesNotRearmThePassageOnAir() {

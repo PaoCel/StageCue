@@ -21,8 +21,9 @@ public enum ShowStore {
     ]
 
     public static func load(data: Data) throws -> StoredShow {
-        let document = try JSONDecoder().decode(ShowDocument.self, from: data)
-        guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+        let readable = try repaired(data)
+        let document = try JSONDecoder().decode(ShowDocument.self, from: readable)
+        guard let root = try JSONSerialization.jsonObject(with: readable) as? [String: Any] else {
             throw ShowStoreError.unreadable
         }
         let extras = root.filter { !knownTopLevel.contains($0.key) }
@@ -116,11 +117,41 @@ public enum ShowStore {
         "checklist", "startSignal", "endSignal", "cueIDs", "needsConfirmation", "confirmationNote", "sources"
     ]
 
+    /// JSON numbers 0 and 1 bridge to Bool in Swift. Treating them as booleans
+    /// rewrote durations and gains, and the show then refused to open.
+    private static let numericKeys: Set<String> = [
+        "transitionSeconds", "gain", "durationHintSeconds", "holdAtSeconds",
+        "fadeSeconds", "masterGain", "estimatedDurationSeconds", "quantity", "schemaVersion"
+    ]
+
+    private static func repaired(_ data: Data) throws -> Data {
+        let root = try JSONSerialization.jsonObject(with: data)
+        let fixed = restoreNumbers(root)
+        return try JSONSerialization.data(withJSONObject: fixed)
+    }
+
+    private static func restoreNumbers(_ value: Any) -> Any {
+        if let dictionary = value as? [String: Any] {
+            var copy: [String: Any] = [:]
+            for (key, item) in dictionary {
+                if numericKeys.contains(key), let number = item as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() {
+                    copy[key] = number.boolValue ? 1.0 : 0.0
+                } else {
+                    copy[key] = restoreNumbers(item)
+                }
+            }
+            return copy
+        }
+        if let array = value as? [Any] {
+            return array.map { restoreNumbers($0) }
+        }
+        return value
+    }
+
     private static func sanitize(_ value: Any) -> Any {
         if value is NSNull { return value }
-        if let bool = value as? Bool { return bool }
         if let number = value as? NSNumber {
-            if CFGetTypeID(number) == CFBooleanGetTypeID() { return number }
+            if CFGetTypeID(number) == CFBooleanGetTypeID() { return number.boolValue }
             let rounded = (number.doubleValue * 1000).rounded() / 1000
             return rounded
         }
