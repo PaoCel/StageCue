@@ -431,7 +431,7 @@ public final class PlaybackEngine {
     }
 
     private func waitUntilReady(_ player: AVPlayer, token: UUID) async throws {
-        let deadline = Date().addingTimeInterval(3)
+        let deadline = Date().addingTimeInterval(15)
         while Date() < deadline {
             try Task.checkCancellation()
             if generation != token { throw CancellationError() }

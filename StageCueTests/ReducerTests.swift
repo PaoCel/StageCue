@@ -144,6 +144,18 @@ final class ReducerTests: XCTestCase {
         XCTAssertEqual(try PathResolver.resolve(relative: "ciao è.png", root: root).get().lastPathComponent, "ciao è.png")
         XCTAssertEqual(PathResolver.resolve(relative: "../segreto", root: root), .failure(.traversal))
         XCTAssertEqual(PathResolver.resolve(relative: "/tmp/x", root: root), .failure(.absolute))
+        let finale = root.appending(path: "REGIA 11-12 FINALE", directoryHint: .isDirectory)
+        let archive = root.appending(path: "ARCHIVIO v1 (superati)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: finale, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: archive, withIntermediateDirectories: true)
+        try Data([0x01]).write(to: finale.appending(path: "P211_venite-fedeli_strofa-1.png"))
+        try Data([0x02]).write(to: archive.appending(path: "P211_venite-fedeli_strofa-1.png"))
+        try Data([0x03]).write(to: archive.appending(path: "P200_OPZ_stella-fissa_Nato-e-Gesu_DA-CONFERMARE.mp4"))
+        let found = try PathResolver.resolve(relative: "P211_venite-fedeli_strofa-1.png", root: root).get()
+        XCTAssertTrue(found.path.contains("REGIA 11-12 FINALE"))
+        let archived = try PathResolver.resolve(relative: "P200_OPZ_stella-fissa_Nato-e-Gesu_DA-CONFERMARE.mp4", root: root).get()
+        XCTAssertTrue(archived.path.contains("ARCHIVIO"))
+        XCTAssertEqual(PathResolver.resolve(relative: "P999_inesistente.mp4", root: root), .failure(.missing))
         try? FileManager.default.removeItem(at: root)
     }
 

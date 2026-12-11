@@ -126,7 +126,7 @@ struct PreflightView: View {
                         BoothButton(title: "Collega cartella") { model.chooseMediaRoot() }
                         ForEach(model.findings.filter { !$0.ok }) { row in
                             HStack {
-                                Text("\(row.cueID) \(row.detail)")
+                                Text("\(row.cueID) \(row.file) — \(row.detail)")
                                 Spacer()
                                 Button("Escludi") { model.exclude(row.cueID) }
                             }

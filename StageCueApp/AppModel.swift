@@ -12,7 +12,7 @@ final class AppModel {
     var mediaRoot: URL?
     var showURL: URL?
     var desk: Desk = .home
-    var stagePanelOpen = false
+    var stagePanelOpen = true
     var status = ""
     var displays: [DisplayInfo] = []
     var selectedDisplayID: UInt32?
@@ -198,6 +198,10 @@ final class AppModel {
                 status = "Progetto aperto. Nessun media in onda."
             }
             remember(url)
+            resolveMediaRoot()
+            if !recovered, let folder = mediaRoot?.lastPathComponent {
+                status = "Progetto aperto. Cartella media: \(folder)."
+            }
             refreshMediaList()
             refreshThumbnail()
         } catch {
@@ -562,8 +566,44 @@ final class AppModel {
         if recent.count > 8 { recent = Array(recent.prefix(8)) }
         UserDefaults.standard.set(recent, forKey: "stagecue.recent")
         if let saved = UserDefaults.standard.string(forKey: rootKey) {
-            mediaRoot = URL(fileURLWithPath: saved)
+            mediaRoot = URL(fileURLWithPath: saved, isDirectory: true)
         }
+    }
+
+    /// The saved folder is often the parent of the real files. Prefer the show
+    /// library that actually contains REGIA 11-12 FINALE and the other media.
+    private func resolveMediaRoot() {
+        var candidates: [URL] = []
+        if let saved = UserDefaults.standard.string(forKey: rootKey) {
+            candidates.append(URL(fileURLWithPath: saved, isDirectory: true))
+        }
+        if let current = mediaRoot {
+            candidates.append(current)
+        }
+        candidates.append(contentsOf: ShowFolderLocator.roots())
+        var best: URL?
+        var bestHits = -1
+        var seen = Set<String>()
+        for candidate in candidates {
+            let path = candidate.standardizedFileURL.path
+            guard seen.insert(path).inserted else { continue }
+            var isDirectory: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue else { continue }
+            let hits = MediaInspector.findings(show: document, root: candidate).filter(\.ok).count
+            let betterHits = hits > bestHits
+            let sameHitsPreferLibrary = hits == bestHits && hits > 0 && isShowLibrary(candidate) && best?.lastPathComponent.hasPrefix("Voci del Natale") != true
+            if betterHits || sameHitsPreferLibrary {
+                bestHits = hits
+                best = candidate
+            }
+        }
+        guard let best, bestHits > 0 else { return }
+        mediaRoot = best
+        UserDefaults.standard.set(best.path, forKey: rootKey)
+    }
+
+    private func isShowLibrary(_ url: URL) -> Bool {
+        url.lastPathComponent.hasPrefix("Voci del Natale")
     }
 
     private func saveSession(interrupted: Bool) {
@@ -579,6 +619,38 @@ final class AppModel {
         let url = show.deletingLastPathComponent().appending(path: "Session.json")
         guard let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(SessionSnapshot.self, from: data)
+    }
+}
+
+enum ShowFolderLocator {
+    static func roots() -> [URL] {
+        let stage = FileManager.default.homeDirectoryForCurrentUser.appending(path: "StageCue", directoryHint: .isDirectory)
+        guard let enumerator = FileManager.default.enumerator(
+            at: stage,
+            includingPropertiesForKeys: [.isDirectoryKey],
+            options: [.skipsHiddenFiles, .skipsPackageDescendants]
+        ) else { return [] }
+        var found: [URL] = []
+        while let url = enumerator.nextObject() as? URL {
+            let name = url.lastPathComponent
+            if name == "build" || name == "DerivedData" || name == ".git" {
+                enumerator.skipDescendants()
+                continue
+            }
+            guard name == "REGIA 11-12 FINALE" else { continue }
+            found.append(url)
+            var cursor = url.deletingLastPathComponent()
+            for _ in 0..<8 {
+                if cursor.lastPathComponent.hasPrefix("Voci del Natale") {
+                    found.append(cursor)
+                    break
+                }
+                let parent = cursor.deletingLastPathComponent()
+                if parent.path == cursor.path { break }
+                cursor = parent
+            }
+        }
+        return found
     }
 }
 
