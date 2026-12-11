@@ -136,6 +136,19 @@ final class ReducerTests: XCTestCase {
         XCTAssertEqual(future?["on"] as? Bool, false)
     }
 
+    func testDoesNotRearmThePassageOnAir() {
+        let show = fixture()
+        var session = ShowSession.opening(show)
+        session.phase = .live
+        session.selectedCueID = "A"
+        session.armedCueID = "B"
+        session.visual = .playing(cueID: "A")
+        let result = ShowReducer.reduce(show: show, session: session, command: .armSelected)
+        XCTAssertEqual(result.session.armedCueID, "B")
+        XCTAssertEqual(result.session.visual, .playing(cueID: "A"))
+        XCTAssertTrue(result.effects.isEmpty)
+    }
+
     func testMasterGainBoostsPastUnity() {
         let show = fixture()
         let unity = ShowReducer.reduce(show: show, session: .opening(show), command: .setMasterGain(MasterGain.unity))

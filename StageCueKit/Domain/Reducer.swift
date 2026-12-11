@@ -190,6 +190,9 @@ public enum ShowReducer {
                 state.statusMessage = "Cue assente."
                 return ReduceResult(session: state)
             }
+            if Self.onAirCueID(state.visual) == id {
+                return ReduceResult(session: state)
+            }
             if cue.availability == .placeholder {
                 state.statusMessage = "\(id) è un segnaposto senza media: non si può armare."
                 return ReduceResult(session: state)
@@ -441,6 +444,15 @@ public enum ShowReducer {
     public static func nextAutomatic(after id: String, show: ShowDocument, session: ShowSession) -> String? {
         guard let index = show.cues.firstIndex(where: { $0.id == id }) else { return nil }
         return show.cues.dropFirst(index + 1).first { automatic($0, session: session) }?.id
+    }
+
+    private static func onAirCueID(_ visual: VisualProgram) -> String? {
+        switch visual {
+        case .loading(let id), .playing(let id), .paused(let id), .held(let id):
+            return id
+        case .black, .error:
+            return nil
+        }
     }
 
     private static func go(show: ShowDocument, state: inout ShowSession, token: UUID) -> ReduceResult {

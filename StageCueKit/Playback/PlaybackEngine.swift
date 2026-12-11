@@ -128,14 +128,43 @@ public final class PlaybackEngine {
         let asset = AVURLAsset(url: url)
         let generator = AVAssetImageGenerator(asset: asset)
         generator.appliesPreferredTrackTransform = true
-        generator.maximumSize = CGSize(width: 480, height: 270)
-        let time = CMTime(seconds: seconds, preferredTimescale: 600)
-        do {
-            let result = try await generator.image(at: time)
-            return NSImage(cgImage: result.image, size: NSSize(width: result.image.width, height: result.image.height))
-        } catch {
-            return nil
+        generator.maximumSize = CGSize(width: 960, height: 540)
+        let tolerance = CMTime(seconds: 0.4, preferredTimescale: 600)
+        generator.requestedTimeToleranceBefore = tolerance
+        generator.requestedTimeToleranceAfter = tolerance
+        var fallback: CGImage?
+        for seconds in [seconds, 0.2, 2, 5] {
+            let time = CMTime(seconds: seconds, preferredTimescale: 600)
+            guard let image = try? await generator.image(at: time).image else { continue }
+            if fallback == nil { fallback = image }
+            if !Self.mostlyBlack(image) {
+                return NSImage(cgImage: image, size: NSSize(width: image.width, height: image.height))
+            }
         }
+        guard let fallback else { return nil }
+        return NSImage(cgImage: fallback, size: NSSize(width: fallback.width, height: fallback.height))
+    }
+
+    private static func mostlyBlack(_ image: CGImage) -> Bool {
+        let width = 16
+        let height = 9
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        guard let context = CGContext(
+            data: &pixels,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: width * 4,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return false }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        var sum = 0
+        for index in stride(from: 0, to: pixels.count, by: 4) {
+            sum += Int(pixels[index]) + Int(pixels[index + 1]) + Int(pixels[index + 2])
+        }
+        let average = sum / (width * height * 3)
+        return average < 12
     }
 
     private func prepare(cue: Cue, token: UUID, root: URL?) {

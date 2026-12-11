@@ -97,7 +97,7 @@ struct PreflightView: View {
         let blocking = model.preflightIssues().filter { $0.severity == .blocking }
         let missing = missingPieces
         VStack(spacing: 0) {
-            Spacer(minLength: 24)
+            ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(model.document.title)
@@ -126,10 +126,13 @@ struct PreflightView: View {
                         }
                     }
                 }
-                if model.displays.contains(where: \.mirrored) {
-                    Text("Gli schermi sono duplicati. In Impostazioni di Sistema scegli Estendi.")
+                if let note = projectorNote {
+                    Text(note)
                         .font(.body)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                Text("Audio: \(model.audioOutputName)")
+                    .font(.body)
                 if model.displays.contains(where: { !$0.isMain }) {
                     Picker("Schermo", selection: Binding(get: { model.selectedDisplayID }, set: { model.selectedDisplayID = $0 })) {
                         Text("Scegli lo schermo").tag(UInt32?.none)
@@ -145,6 +148,9 @@ struct PreflightView: View {
                     if let primary = primaryAction(blocking: blocking) {
                         BoothButton(title: primary.title, prominent: true, action: primary.action)
                     }
+                    BoothButton(title: "Modifica immagini e parole") {
+                        model.dispatch(.setPhase(.editing))
+                    }
                     Button(model.session.testPatternOn ? "Ferma l’immagine" : "Prova immagine") {
                         model.session.testPatternOn ? model.stopTestPattern() : model.runTestPattern()
                     }
@@ -156,27 +162,33 @@ struct PreflightView: View {
                     .buttonStyle(.plain)
                     .foregroundStyle(Booth.muted)
                 }
+                let warnings = model.preflightIssues().filter { $0.severity == .warning }
+                if !warnings.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Da confermare")
+                            .font(.headline)
+                        ForEach(warnings) { issue in
+                            Text(issue.message)
+                                .font(.callout)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
             }
             .padding(.horizontal, 64)
+            .padding(.vertical, 28)
             .frame(maxWidth: 760, alignment: .leading)
-            Spacer()
-            HStack {
-                Button("Modifica") { model.dispatch(.setPhase(.editing)) }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Booth.muted)
-                Spacer()
-                if primaryAction(blocking: blocking)?.title == "Inizia" {
+            }
+            if primaryAction(blocking: blocking)?.title == "Inizia" {
+                HStack {
+                    Spacer()
                     Button("Prova senza pubblico") { model.startRehearsal() }
                         .buttonStyle(.plain)
                         .foregroundStyle(Booth.muted)
-                } else if blocking.isEmpty {
-                    Button("Inizia con il proiettore") { model.startOnProjector() }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(Booth.muted)
                 }
+                .padding(.horizontal, 28)
+                .padding(.vertical, 18)
             }
-            .padding(.horizontal, 28)
-            .padding(.vertical, 18)
         }
     }
 
@@ -191,6 +203,19 @@ struct PreflightView: View {
             rows.append((cue.id, cue.title))
         }
         return rows
+    }
+
+    private var projectorNote: String? {
+        if model.displays.contains(where: \.mirrored) {
+            return "Gli schermi sono duplicati. In Impostazioni di Sistema scegli Estendi."
+        }
+        if !model.displays.contains(where: { !$0.isMain && !$0.mirrored }) {
+            return "Nessun proiettore. Collegalo in Estendi: compare qui senza chiudere l’app."
+        }
+        if model.selectedDisplayID == nil {
+            return "Scegli lo schermo della sala prima di iniziare."
+        }
+        return nil
     }
 
     private func headline(blocking: [PreflightIssue], missing: [(id: String, title: String)]) -> String {
@@ -235,19 +260,26 @@ struct LiveConsoleView: View {
                     .background(Booth.raised)
             }
             GeometryReader { geo in
-                let wide = geo.size.width >= 1180
-                HStack(spacing: 0) {
-                    sidebar.frame(width: 280)
-                    center
-                    if model.stagePanelOpen && wide {
-                        StageManagerPanel().frame(width: 320)
+                let showNotes = model.stagePanelOpen
+                let sideBySide = geo.size.width >= 1100
+                if sideBySide {
+                    HStack(spacing: 0) {
+                        sidebar.frame(width: 250)
+                        center
+                        if showNotes {
+                            StageManagerPanel().frame(width: 300)
+                        }
                     }
-                }
-                .overlay(alignment: .trailing) {
-                    if model.stagePanelOpen && !wide {
-                        StageManagerPanel()
-                            .frame(width: 320)
-                            .background(Booth.panel)
+                } else {
+                    VStack(spacing: 0) {
+                        HStack(spacing: 0) {
+                            sidebar.frame(width: 220)
+                            center
+                        }
+                        if showNotes {
+                            StageManagerPanel()
+                                .frame(height: min(240, geo.size.height * 0.36))
+                        }
                     }
                 }
             }
@@ -295,30 +327,44 @@ struct LiveConsoleView: View {
 
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    let cues = model.document.cues
-                    ForEach(Array(cues.enumerated()), id: \.element.id) { index, cue in
-                        if index == 0 || cues[index - 1].section != cue.section {
-                            Text(cue.section)
-                                .font(.caption)
-                                .foregroundStyle(Booth.muted)
-                                .padding(.horizontal, 18)
-                                .padding(.top, 18)
-                                .padding(.bottom, 4)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        let cues = model.document.cues
+                        ForEach(Array(cues.enumerated()), id: \.element.id) { index, cue in
+                            if index == 0 || cues[index - 1].section != cue.section {
+                                Text(cue.section)
+                                    .font(.caption)
+                                    .foregroundStyle(Booth.muted)
+                                    .padding(.horizontal, 18)
+                                    .padding(.top, 18)
+                                    .padding(.bottom, 4)
+                            }
+                            CueRow(cue: cue)
+                                .id(cue.id)
                         }
-                        CueRow(cue: cue)
+                    }
+                    .padding(.bottom, 12)
+                }
+                .onAppear {
+                    if let id = model.session.armedCueID {
+                        proxy.scrollTo(id, anchor: .center)
                     }
                 }
-                .padding(.bottom, 12)
+                .onChange(of: model.session.armedCueID) { _, id in
+                    guard let id else { return }
+                    proxy.scrollTo(id, anchor: .center)
+                }
             }
-            if model.session.selectedCueID != nil, model.session.selectedCueID != model.session.armedCueID {
+            if let selected = model.session.selectedCueID,
+               selected != model.session.armedCueID,
+               selected != onAirCueID {
                 Button("Poi questo") { model.dispatch(.armSelected) }
                     .buttonStyle(.plain)
                     .foregroundStyle(Booth.amber)
                     .padding(.horizontal, 18)
                     .padding(.bottom, 8)
-                    .help("Prepara il passaggio scelto. Non lo manda in onda.")
+                    .help("Prepara il passaggio scelto. Non lo manda in onda e non cambia scena.")
             }
         }
     }
@@ -331,9 +377,26 @@ struct LiveConsoleView: View {
                     image: model.engine.currentImage
                 )
                 .background(Color.black)
+            } footer: {
+                EmptyView()
             }
-            monitor("Dopo", tint: Booth.amber, caption: armedCue?.title ?? "Fine", detail: nextDetail) {
+            monitor("Dopo", tint: Booth.amber, caption: armedCue?.title ?? "Fine", detail: "") {
                 nextPicture
+            } footer: {
+                if let cue = armedCue {
+                    labeledLine("Premi", ShowCopy.readable(cue.trigger))
+                    if !cue.stopHint.isEmpty {
+                        labeledLine("Finisce", ShowCopy.readable(cue.stopHint))
+                    } else if cue.visual.action == .keep {
+                        labeledLine("Finisce", "L’immagine resta.")
+                    } else if cue.visual.action == .black {
+                        labeledLine("Finisce", "Lo schermo diventa nero.")
+                    }
+                } else {
+                    Text("Scaletta finita.")
+                        .font(.body)
+                        .foregroundStyle(Booth.muted)
+                }
             }
         }
         .padding(.horizontal, 22)
@@ -341,7 +404,7 @@ struct LiveConsoleView: View {
         .id(model.previewRevision)
     }
 
-    private func monitor<Picture: View>(_ title: String, tint: Color, caption: String, detail: String, @ViewBuilder picture: () -> Picture) -> some View {
+    private func monitor<Picture: View, Footer: View>(_ title: String, tint: Color, caption: String, detail: String, @ViewBuilder picture: () -> Picture, @ViewBuilder footer: () -> Footer) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.headline)
@@ -354,21 +417,41 @@ struct LiveConsoleView: View {
             Text(caption)
                 .font(.title3)
                 .lineLimit(2)
-            Text(detail)
-                .font(.body)
-                .foregroundStyle(Booth.muted)
-                .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
+            if !detail.isEmpty {
+                Text(detail)
+                    .font(.body)
+                    .foregroundStyle(Booth.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            footer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
+    private func labeledLine(_ label: String, _ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label)
+                .font(.caption)
+                .foregroundStyle(Booth.amber)
+            Text(text.isEmpty ? "—" : text)
+                .font(.body)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     @ViewBuilder
     private var nextPicture: some View {
-        if let cue = armedCue, cue.visual.action != .black, let image = model.thumbnails[cue.id] {
-            Image(nsImage: image)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
+        if let cue = armedCue, cue.visual.action == .image || cue.visual.action == .video {
+            if let image = model.thumbnails[cue.id] {
+                Image(nsImage: image)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+            } else if model.previewMisses.contains(cue.id) {
+                Color.black.overlay(Text("Non riesco a mostrarla.").foregroundStyle(Booth.muted))
+            } else {
+                Color.black.overlay(Text("Un momento").foregroundStyle(Booth.muted))
+            }
         } else {
             Color.black
         }
@@ -392,13 +475,13 @@ struct LiveConsoleView: View {
         }
     }
 
-    private var nextDetail: String {
-        guard let cue = armedCue else { return "Scaletta finita." }
-        if cue.visual.action == .keep { return "L’immagine resta. \(ShowCopy.clean(cue.trigger))" }
-        if cue.visual.action == .black { return "Diventa nero. \(ShowCopy.clean(cue.trigger))" }
-        let hint = ShowCopy.clean(cue.stopHint)
-        let when = ShowCopy.clean(cue.trigger)
-        return hint.isEmpty ? when : "\(when) \(hint)"
+    private var onAirCueID: String? {
+        switch model.session.visual {
+        case .loading(let id), .playing(let id), .paused(let id), .held(let id):
+            return id
+        case .black, .error:
+            return nil
+        }
     }
 
     private var onAirCaption: String {
@@ -429,43 +512,55 @@ struct LiveConsoleView: View {
     }
 
     private var footer: some View {
-        HStack(spacing: 16) {
-            Button("Nero") { model.dispatch(.black) }
-                .buttonStyle(.plain)
-                .help("Immagine nera. La musica indipendente resta.")
-            Button("Ferma") { model.dispatch(.stopAll) }
-                .buttonStyle(.plain)
-                .foregroundStyle(Booth.muted)
-                .help("Nero e silenzio. Non avanza.")
-            Button(model.session.videoPaused ? "Riprendi" : "Pausa") { model.dispatch(.togglePause) }
-                .buttonStyle(.plain)
-                .foregroundStyle(Booth.muted)
-                .help("Mette in pausa solo il filmato.")
-            Button("Silenzio") { model.dispatch(.stopAudio) }
-                .buttonStyle(.plain)
-                .foregroundStyle(Booth.muted)
-                .help("Ferma musica ed effetti. L’immagine resta.")
-            Spacer(minLength: 12)
-            prominent
-            Spacer(minLength: 12)
-            VolumeSlider()
-            Button(model.session.muted ? "Suono no" : "Suono") { model.dispatch(.setMuted(!model.session.muted)) }
-                .buttonStyle(.plain)
-                .foregroundStyle(Booth.muted)
-            Menu {
-                Button("Salta") { model.dispatch(.skipArmed) }
-                Button("Ripeti") { model.dispatch(.replay) }
-                Divider()
-                Button("Chiudi lo spettacolo") { confirmEnd() }
-            } label: {
-                Text("Altro")
-                    .foregroundStyle(Booth.muted)
+        VStack(spacing: 12) {
+            HStack(spacing: 22) {
+                quiet("Nero", help: "Immagine nera. La musica indipendente resta.") { model.dispatch(.black) }
+                quiet("Ferma musica", help: "Ferma musica ed effetti. L’immagine resta.") { model.dispatch(.stopAudio) }
+                quiet(
+                    model.session.muted ? "Riaccendi volume" : "Spegni volume",
+                    help: model.session.muted ? "Il volume torna dov’era." : "Toglie il volume. I brani non si fermano."
+                ) { model.dispatch(.setMuted(!model.session.muted)) }
+                Spacer(minLength: 16)
+                Button("Ferma tutto") { model.dispatch(.stopAll) }
+                    .buttonStyle(.plain)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Booth.tally)
+                    .fixedSize()
+                    .help("Nero e silenzio. Non avanza e non cambia scena.")
             }
-            .menuStyle(.borderlessButton)
-            .fixedSize()
+            HStack(spacing: 16) {
+                prominent
+                Spacer(minLength: 12)
+                VolumeSlider()
+                Button(model.session.videoPaused ? "Riprendi" : "Pausa") { model.dispatch(.togglePause) }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Booth.muted)
+                    .fixedSize()
+                    .help("Mette in pausa solo il filmato.")
+                Menu {
+                    Button("Salta") { model.dispatch(.skipArmed) }
+                    Button("Ripeti") { model.dispatch(.replay) }
+                    Divider()
+                    Button("Chiudi lo spettacolo") { confirmEnd() }
+                } label: {
+                    Text("Altro")
+                        .foregroundStyle(Booth.muted)
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+            }
         }
         .padding(.horizontal, 22)
         .padding(.vertical, 14)
+    }
+
+    private func quiet(_ title: String, help: String, action: @escaping () -> Void) -> some View {
+        Button(title, action: action)
+            .buttonStyle(.plain)
+            .font(.body)
+            .foregroundStyle(Booth.ink)
+            .fixedSize()
+            .help(help)
     }
 
     @ViewBuilder
@@ -476,17 +571,19 @@ struct LiveConsoleView: View {
             BoothButton(title: "Audio a posto", prominent: true) { model.confirmAudioReady() }
         } else {
             Button { model.dispatch(.go) } label: {
-                Text("Vai")
+                Text(armedCue.map { "Vai — \($0.title)" } ?? "Vai")
                     .font(.boothGO)
-                    .frame(minWidth: 220, minHeight: 56)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .frame(minWidth: 220, maxWidth: 340, minHeight: 56)
             }
             .buttonStyle(.borderedProminent)
             .tint(Booth.amber)
             .foregroundStyle(.black)
             .disabled(model.session.armedCueID == nil)
             .help("Una pressione, un passaggio. Non cambia scena.")
-            .accessibilityLabel("Vai")
-            .accessibilityHint(armedCue?.title ?? "Scaletta finita")
+            .accessibilityLabel(armedCue.map { "Vai, \($0.title)" } ?? "Vai")
+            .accessibilityHint("Non cambia scena.")
         }
     }
 
@@ -658,16 +755,25 @@ struct StageManagerPanel: View {
                 }
                 .padding(22)
             }
-            HStack {
-                Button("Indietro") { model.dispatch(.retreatScene) }
-                    .buttonStyle(.plain)
+            VStack(alignment: .leading, spacing: 6) {
+                if model.currentScene?.cueIDs.isEmpty == true {
+                    Text("Questa scena non ha un video.")
+                        .font(.callout)
+                }
+                Text("Avanti scena cambia scena. Vai non lo fa.")
+                    .font(.caption)
                     .foregroundStyle(Booth.muted)
-                    .help("Scena precedente. Audio e video restano come sono.")
-                Spacer()
-                Button("Avanti") { model.dispatch(.advanceScene) }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Booth.ink)
-                    .help("Scena successiva. Audio e video restano come sono.")
+                HStack {
+                    Button("Indietro scena") { model.dispatch(.retreatScene) }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Booth.muted)
+                        .help("Scena precedente. L’immagine e l’audio restano.")
+                    Spacer()
+                    Button("Avanti scena") { model.dispatch(.advanceScene) }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Booth.ink)
+                        .help("Scena successiva, anche se non c’è un video. Vai non cambia scena.")
+                }
             }
             .padding(.horizontal, 22)
             .padding(.vertical, 14)
@@ -765,19 +871,17 @@ struct VolumeSlider: View {
 }
 
 enum ShowCopy {
-    static func clean(_ text: String) -> String {
-        var value = text
-        let patterns = [
-            #"\b[PSB]\d{2,3}\b"#,
-            #"\bD\d+\b"#,
-            #"\S+\.(mp4|mov|m4v|mp3|wav|m4a|png|jpg|jpeg|json|txt)"#
-        ]
-        for pattern in patterns {
-            value = value.replacingOccurrences(of: pattern, with: "", options: .regularExpression)
-        }
+    static func clean(_ text: String) -> String { readable(text) }
+
+    /// Keeps passage numbers. Only file names come out.
+    static func readable(_ text: String) -> String {
+        var value = text.replacingOccurrences(
+            of: #"\S+\.(mp4|mov|m4v|mp3|wav|m4a|png|jpg|jpeg|json|txt)"#,
+            with: "",
+            options: .regularExpression
+        )
         value = value.replacingOccurrences(of: #"\s{2,}"#, with: " ", options: .regularExpression)
         value = value.replacingOccurrences(of: #"\s+([,.;:])"#, with: "$1", options: .regularExpression)
-        value = value.replacingOccurrences(of: #"([,.;:]){2,}"#, with: "$1", options: .regularExpression)
         return value.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

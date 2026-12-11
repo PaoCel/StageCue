@@ -1,12 +1,11 @@
 import AppKit
 import StageCueKit
 import SwiftUI
+import UniformTypeIdentifiers
 
+/// Three steps: choose a passage, change its picture, music, or words, then save.
 struct EditorView: View {
     @Environment(AppModel.self) private var model
-    @State private var sceneID: String?
-    @State private var cueID: String?
-    @State private var draft = StageCueKit.Scene(id: "", title: "", sceneDescription: "")
     @State private var cueDraft = Cue(
         id: "",
         section: "",
@@ -16,367 +15,468 @@ struct EditorView: View {
         availability: .normal,
         visual: VisualAction(action: .black, endPolicy: .manual, gain: 0, transitionSeconds: 0)
     )
-    @State private var showScenes = true
+    @State private var sceneDraft = StageCueKit.Scene(id: "", title: "", sceneDescription: "")
+    @State private var notice = ""
+    @State private var formToken = 0
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text(model.document.title).font(.headline)
-                Spacer()
-                Button("Preparazione") {
-                    commitScene()
-                    commitCue()
-                    model.dispatch(.setPhase(.preflight))
+            HStack(spacing: 16) {
+                Text("Modifica")
+                    .font(.headline)
+                if !notice.isEmpty {
+                    Text(notice)
+                        .font(.callout)
+                        .foregroundStyle(Booth.muted)
                 }
-                .buttonStyle(.plain)
-                Button("Annulla") { model.undo() }
+                Spacer()
+                Button("Annulla") { revert() }
                     .buttonStyle(.plain)
                     .foregroundStyle(Booth.muted)
-                Button("Salva") {
-                    commitScene()
-                    commitCue()
-                    model.saveShow()
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(Booth.muted)
-                Button("Esci") {
-                    commitScene()
-                    commitCue()
-                    model.desk = .home
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(Booth.muted)
+                BoothButton(title: "Salva nello spettacolo", prominent: true) { save() }
+                Button("Torna alla preparazione") { close() }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Booth.ink)
             }
             .padding(.horizontal, 22)
             .padding(.vertical, 14)
-            HStack(spacing: 0) {
-                List(selection: showScenes ? Binding(get: { sceneID }, set: { selectScene($0) }) : Binding(get: { cueID }, set: { selectCue($0) })) {
-                    if showScenes {
-                        ForEach(model.document.scenes) { scene in
-                            Text(scene.title).tag(Optional(scene.id))
-                        }
-                    } else {
-                        ForEach(model.document.cues) { cue in
-                            Text(cue.title).tag(Optional(cue.id))
-                        }
-                    }
-                }
-                .frame(width: 280)
+            HStack(alignment: .top, spacing: 0) {
+                passageList
+                    .frame(width: 280)
                 ScrollView {
-                    if showScenes { sceneForm } else { cueForm }
+                    form
+                        .id(formToken)
+                        .padding(28)
+                        .frame(maxWidth: 720, alignment: .leading)
                 }
-                .padding(16)
             }
-            HStack {
-                Button(showScenes ? "Passaggi" : "Scene") { showScenes.toggle() }
-                if showScenes {
-                    Button("Nuova scena") { addScene() }
-                    Button("Su") { moveScene(-1) }
-                    Button("Giù") { moveScene(1) }
-                    Button("Elimina scena") { deleteScene() }
-                } else {
-                    Button("Nero") { addCue(kind: .black) }
-                    Button("Suono") { addCue(kind: .audio) }
-                    Button("Importa filmato…") { model.importFiles() }
-                    Button("Su") { moveCue(-1) }
-                    Button("Giù") { moveCue(1) }
-                    Button("Duplica") { duplicateCue() }
-                    Button("Elimina") { deleteCue() }
-                }
-                Spacer()
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
         }
+        .background(Booth.background)
         .onAppear {
-            if sceneID == nil { selectScene(model.document.scenes.first?.id) }
-            if cueID == nil { selectCue(model.document.cues.first?.id) }
+            if cueDraft.id.isEmpty { select(model.document.cues.first?.id) }
         }
+        .onDisappear { commit(reloadPreview: false) }
     }
 
-    private var sceneForm: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Scena").font(.boothSection).foregroundStyle(Booth.amber)
-            field("Titolo", text: $draft.title)
-            field("Descrizione", text: $draft.sceneDescription, axis: .vertical)
-            field("Orario indicativo", text: Binding(get: { draft.indicativeTime ?? "" }, set: { draft.indicativeTime = $0.isEmpty ? nil : $0 }))
-            field("Nota durata", text: $draft.durationNote)
-            field("In scena", text: Binding(get: { draft.artists.joined(separator: ", ") }, set: { draft.artists = split($0) }))
-            field("Voci narranti", text: Binding(get: { draft.narrators.joined(separator: ", ") }, set: { draft.narrators = split($0) }))
-            field("Entrata", text: $draft.entrance, axis: .vertical)
-            field("Uscita", text: $draft.exit, axis: .vertical)
-            field("Luci", text: $draft.lightingNotes, axis: .vertical)
-            field("Microfoni", text: $draft.micNotes, axis: .vertical)
-            field("Effetti", text: $draft.effectsNotes, axis: .vertical)
-            field("Segnale di attacco", text: $draft.startSignal, axis: .vertical)
-            field("Segnale di fine", text: $draft.endSignal, axis: .vertical)
-            Toggle("Da confermare", isOn: $draft.needsConfirmation)
-            field("Nota di conferma", text: $draft.confirmationNote, axis: .vertical)
-            Text("Promemoria").font(.boothSection).foregroundStyle(Booth.muted)
-            ForEach(draft.checklist) { item in
-                HStack {
-                    TextField("Voce", text: checklistText(item.id))
-                    Button("Togli") { draft.checklist.removeAll { $0.id == item.id } }
-                }
-            }
-            Button("Aggiungi promemoria") {
-                draft.checklist.append(ChecklistItem(id: "k-\(UUID().uuidString.prefix(6))", text: ""))
-            }
-            Text("Oggetti").font(.boothSection).foregroundStyle(Booth.muted)
-            ForEach(draft.props) { prop in
-                HStack {
-                    TextField("Nome", text: propName(prop.id))
-                    Picker("Fase", selection: propPhase(prop.id)) {
-                        Text("Preparare").tag(PropPhase.prepare)
-                        Text("In scena").tag(PropPhase.place)
-                        Text("Via").tag(PropPhase.strike)
+    private var passageList: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    let cues = model.document.cues
+                    ForEach(Array(cues.enumerated()), id: \.element.id) { index, cue in
+                        if index == 0 || cues[index - 1].section != cue.section {
+                            Text(cue.section)
+                                .font(.caption)
+                                .foregroundStyle(Booth.muted)
+                                .padding(.horizontal, 18)
+                                .padding(.top, 18)
+                                .padding(.bottom, 4)
+                        }
+                        Button {
+                            select(cue.id)
+                        } label: {
+                            Text(cue.title)
+                                .font(.body)
+                                .foregroundStyle(cue.id == cueDraft.id ? Booth.amber : (cue.enabled ? Booth.ink : Booth.muted))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 18)
+                                .padding(.vertical, 8)
+                                .background(cue.id == cueDraft.id ? Booth.raised : Color.clear)
+                        }
+                        .buttonStyle(.plain)
+                        .id(cue.id)
                     }
-                    .frame(width: 140)
-                    Button("Togli") { draft.props.removeAll { $0.id == prop.id } }
                 }
+                .padding(.bottom, 18)
             }
-            Button("Aggiungi oggetto") {
-                draft.props.append(PropItem(id: "p-\(UUID().uuidString.prefix(6))", name: "", phase: .prepare))
+            .onAppear {
+                if !cueDraft.id.isEmpty { proxy.scrollTo(cueDraft.id, anchor: .center) }
             }
-            Text("Passaggi di questa scena").font(.boothSection).foregroundStyle(Booth.muted)
-            ForEach(model.document.cues) { cue in
-                Toggle(cue.title, isOn: cueMembership(cue.id))
+            .onChange(of: cueDraft.id) { _, id in
+                guard !id.isEmpty else { return }
+                proxy.scrollTo(id, anchor: .center)
             }
         }
+        .background(Booth.panel)
     }
 
-    private var cueForm: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(cueDraft.title.isEmpty ? "Passaggio" : cueDraft.title).font(.title3)
-            field("Sezione", text: $cueDraft.section)
-            field("Titolo", text: $cueDraft.title)
-            field("Battuta", text: $cueDraft.trigger, axis: .vertical)
-            field("Dopo", text: $cueDraft.stopHint, axis: .vertical)
-            field("Note", text: $cueDraft.notes, axis: .vertical)
-            Toggle("Attivo nella sequenza", isOn: $cueDraft.enabled)
-            Picker("Disponibilità", selection: $cueDraft.availability) {
-                Text("In scaletta").tag(CueAvailability.normal)
-                Text("Proposta").tag(CueAvailability.proposal)
-                Text("Facoltativo").tag(CueAvailability.optional)
-                Text("Riserva").tag(CueAvailability.reserve)
-                Text("Non usare").tag(CueAvailability.placeholder)
-            }
-            Picker("Immagine", selection: $cueDraft.visual.action) {
-                Text("Tieni").tag(VisualKind.keep)
-                Text("Nero").tag(VisualKind.black)
-                Text("Immagine").tag(VisualKind.image)
-                Text("Video").tag(VisualKind.video)
-            }
-            Picker("A fine media", selection: $cueDraft.visual.endPolicy) {
-                Text("Manuale").tag(EndPolicy.manual)
-                Text("Nero").tag(EndPolicy.black)
-                Text("Ultimo frame").tag(EndPolicy.hold)
-                Text("Loop").tag(EndPolicy.loop)
-                Text("Segui").tag(EndPolicy.follow)
-            }
-            HStack {
-                Text(cueDraft.visual.file == nil ? "Nessun filmato" : "Filmato collegato")
+    private var form: some View {
+        VStack(alignment: .leading, spacing: 28) {
+            if cueDraft.id.isEmpty {
+                Text("Scegli un passaggio.")
+                    .font(.title3)
                     .foregroundStyle(Booth.muted)
-                Spacer()
-                if cueDraft.visual.file != nil {
-                    Button("Stacca") { cueDraft.visual.file = nil }
+            } else {
+                Text(cueDraft.title.isEmpty ? "Senza titolo" : cueDraft.title)
+                    .font(.title2)
+                if !cueDraft.enabled || cueDraft.availability == .placeholder {
+                    Text(cueDraft.availability == .placeholder ? "Questo passaggio non ha un file." : "Spento: non parte con Vai.")
+                        .font(.callout)
+                        .foregroundStyle(Booth.muted)
+                }
+                pictureBlock
+                musicBlock
+                wordsBlock
+                if !sceneDraft.id.isEmpty {
+                    sceneBlock
+                }
+                lineup
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var pictureBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Immagine o video")
+                .font(.headline)
+            preview
+                .id(model.previewRevision)
+                .aspectRatio(16 / 9, contentMode: .fit)
+                .frame(maxWidth: 520)
+                .background(Color.black)
+                .overlay(Rectangle().stroke(Booth.line, lineWidth: 1))
+            Text(pictureSentence)
+                .font(.callout)
+                .foregroundStyle(Booth.muted)
+            HStack(spacing: 16) {
+                BoothButton(title: "Cambia immagine o video") { pickPicture() }
+                if cueDraft.visual.action == .image || cueDraft.visual.action == .video {
+                    Button("Togli") { clearPicture() }
                         .buttonStyle(.plain)
                         .foregroundStyle(Booth.muted)
                 }
             }
-            HStack {
-                Text("Volume del filmato")
-                Slider(value: $cueDraft.visual.gain, in: 0...1)
-            }
-            Text("Audio").font(.boothSection).foregroundStyle(Booth.muted)
-            ForEach(Array(cueDraft.audio.enumerated()), id: \.offset) { index, _ in
-                Picker("Canale", selection: audioChannel(index)) {
-                    Text("Musica").tag(AudioChannel.music)
-                    Text("Effetto").tag(AudioChannel.effect)
+        }
+    }
+
+    @ViewBuilder
+    private var preview: some View {
+        if cueDraft.visual.action == .keep {
+            Color.black.overlay(Text("Resta l’immagine di prima").foregroundStyle(Booth.muted))
+        } else if cueDraft.visual.action == .black || cueDraft.visual.file == nil {
+            Color.black.overlay(Text("Nero").foregroundStyle(Booth.muted))
+        } else if let image = model.thumbnails[cueDraft.id] {
+            Image(nsImage: image)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .id(model.previewRevision)
+        } else if model.previewMisses.contains(cueDraft.id) {
+            Color.black.overlay(Text("Non riesco a mostrarla.").foregroundStyle(Booth.muted))
+        } else {
+            Color.black.overlay(Text("Un momento").foregroundStyle(Booth.muted))
+        }
+    }
+
+    private var pictureSentence: String {
+        switch cueDraft.visual.action {
+        case .black: return "Schermo nero."
+        case .keep: return "Resta l’immagine già in onda."
+        case .image: return cueDraft.visual.file == nil ? "Manca l’immagine." : "Immagine pronta."
+        case .video: return cueDraft.visual.file == nil ? "Manca il video." : "Video pronto."
+        }
+    }
+
+    private var musicBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Musica")
+                .font(.headline)
+            Text(musicSentence)
+                .font(.callout)
+                .foregroundStyle(Booth.muted)
+            HStack(spacing: 16) {
+                BoothButton(title: hasMusic ? "Cambia musica" : "Aggiungi musica") { pickMusic() }
+                if hasMusic {
+                    Button("Togli musica") { clearMusic() }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Booth.muted)
                 }
-                Picker("Azione", selection: audioKind(index)) {
-                    Text("Parti").tag(AudioKind.play)
-                    Text("Stop").tag(AudioKind.stop)
-                    Text("Sfuma").tag(AudioKind.fadeOut)
-                    Text("Tieni").tag(AudioKind.keep)
-                }
-            }
-            Button("Aggiungi azione audio") {
-                cueDraft.audio.append(AudioAction(channel: .music, action: .keep, fadeSeconds: 0))
             }
         }
     }
 
+    private var hasMusic: Bool {
+        cueDraft.audio.contains { $0.channel == .music && $0.action == .play && !($0.file ?? "").isEmpty }
+    }
+
+    private var musicSentence: String {
+        var lines = [hasMusic ? "Musica pronta." : "Nessuna musica."]
+        if cueDraft.visual.action == .video, cueDraft.visual.gain > 0 {
+            lines.append("Il video ha anche il suo suono.")
+        }
+        return lines.joined(separator: " ")
+    }
+
+    private var wordsBlock: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Parole")
+                .font(.headline)
+            field("Titolo", text: $cueDraft.title)
+            field("Quando premere", text: $cueDraft.trigger, axis: .vertical)
+            field("Quando finisce", text: $cueDraft.stopHint, axis: .vertical)
+            field("Note", text: $cueDraft.notes, axis: .vertical)
+        }
+    }
+
+    private var sceneBlock: some View {
+        DisclosureGroup {
+            VStack(alignment: .leading, spacing: 12) {
+                field("Nome della scena", text: $sceneDraft.title)
+                field("Descrizione", text: $sceneDraft.sceneDescription, axis: .vertical)
+                field("Nota da confermare", text: $sceneDraft.confirmationNote, axis: .vertical)
+                if !sceneDraft.checklist.isEmpty {
+                    Text("Promemoria")
+                        .font(.caption)
+                        .foregroundStyle(Booth.muted)
+                    ForEach(sceneDraft.checklist) { item in
+                        TextField("Promemoria", text: checklistText(item.id), axis: .vertical)
+                            .textFieldStyle(.roundedBorder)
+                    }
+                }
+                field("Quando", text: $sceneDraft.startSignal, axis: .vertical)
+                field("Fine", text: $sceneDraft.endSignal, axis: .vertical)
+                field("Entrata", text: $sceneDraft.entrance, axis: .vertical)
+                field("Uscita", text: $sceneDraft.exit, axis: .vertical)
+                field("Luci", text: $sceneDraft.lightingNotes, axis: .vertical)
+                field("Microfoni", text: $sceneDraft.micNotes, axis: .vertical)
+                field("Effetti", text: $sceneDraft.effectsNotes, axis: .vertical)
+            }
+            .padding(.top, 8)
+        } label: {
+            Text("Note della scena \(sceneDraft.title)")
+                .font(.headline)
+        }
+    }
+
+    private var lineup: some View {
+        HStack {
+            if cueDraft.enabled, cueDraft.availability != .placeholder {
+                Button("Togli dalla scaletta") { cueDraft.enabled = false }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Booth.muted)
+            } else {
+                Button("Metti in scaletta") { enableCue() }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Booth.ink)
+            }
+            Spacer()
+        }
+    }
+
     private func field(_ title: String, text: Binding<String>, axis: Axis = .horizontal) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.caption).foregroundStyle(Booth.muted)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(Booth.muted)
             TextField(title, text: text, axis: axis)
                 .textFieldStyle(.roundedBorder)
         }
     }
 
-    private func split(_ text: String) -> [String] {
-        text.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-    }
-
-    private func selectScene(_ id: String?) {
-        commitScene()
-        sceneID = id
-        if let id, let scene = model.document.scene(id) { draft = scene }
-    }
-
-    private func selectCue(_ id: String?) {
-        commitCue()
-        cueID = id
-        if let id, let cue = model.document.cue(id) { cueDraft = cue }
-    }
-
-    private func commitScene() {
-        guard !draft.id.isEmpty else { return }
-        model.edit { show in
-            guard let index = show.scenes.firstIndex(where: { $0.id == draft.id }) else { return }
-            show.scenes[index] = draft
-        }
-    }
-
-    private func commitCue() {
-        guard !cueDraft.id.isEmpty else { return }
-        model.edit { show in
-            guard let index = show.cues.firstIndex(where: { $0.id == cueDraft.id }) else { return }
-            show.cues[index] = cueDraft
-        }
-    }
-
-    private func addScene() {
-        let id = "S\(String(format: "%03d", model.document.scenes.count + 1))"
-        let scene = StageCueKit.Scene(id: id, title: "Nuova scena", sceneDescription: "")
-        model.edit { $0.scenes.append(scene) }
-        draft = scene
-        sceneID = id
-        showScenes = true
-    }
-
-    private func addCue(kind: NewCue) {
-        let id = String(format: "C%03d", model.document.cues.count + 1)
-        var cue = Cue(
-            id: id,
-            section: "Nuovi",
-            title: kind == .black ? "Nero" : "Audio su nero",
-            trigger: "Manuale.",
-            enabled: true,
-            availability: .normal,
-            visual: VisualAction(action: .black, endPolicy: .manual, gain: 0, transitionSeconds: 0)
-        )
-        if kind == .audio {
-            cue.audio = [AudioAction(channel: .music, action: .play, file: "", gain: 1, loop: false, fadeSeconds: 0)]
-        }
-        model.edit { $0.cues.append(cue) }
-        cueDraft = cue
-        cueID = id
-        showScenes = false
-    }
-
-    private func moveScene(_ delta: Int) {
-        guard let id = sceneID, let index = model.document.scenes.firstIndex(where: { $0.id == id }) else { return }
-        let target = index + delta
-        guard model.document.scenes.indices.contains(target) else { return }
-        commitScene()
-        model.edit { show in
-            let item = show.scenes.remove(at: index)
-            show.scenes.insert(item, at: target)
-        }
-    }
-
-    private func moveCue(_ delta: Int) {
-        guard let id = cueID, let index = model.document.cues.firstIndex(where: { $0.id == id }) else { return }
-        let target = index + delta
-        guard model.document.cues.indices.contains(target) else { return }
-        commitCue()
-        model.edit { show in
-            let item = show.cues.remove(at: index)
-            show.cues.insert(item, at: target)
-        }
-    }
-
-    private func deleteScene() {
-        guard let id = sceneID else { return }
-        confirm("Eliminare questa scena?") {
-            model.edit { $0.scenes.removeAll { $0.id == id } }
-            selectScene(model.document.scenes.first?.id)
-        }
-    }
-
-    private func deleteCue() {
-        guard let id = cueID else { return }
-        confirm("Eliminare questo passaggio?") {
-            model.edit { show in
-                show.cues.removeAll { $0.id == id }
-                for index in show.scenes.indices {
-                    show.scenes[index].cueIDs.removeAll { $0 == id }
-                }
+    private func checklistText(_ id: String) -> Binding<String> {
+        Binding(
+            get: { sceneDraft.checklist.first { $0.id == id }?.text ?? "" },
+            set: { value in
+                guard let index = sceneDraft.checklist.firstIndex(where: { $0.id == id }) else { return }
+                sceneDraft.checklist[index].text = value
             }
-            selectCue(model.document.cues.first?.id)
+        )
+    }
+
+    private func select(_ id: String?) {
+        guard let id, id != cueDraft.id else { return }
+        commit(reloadPreview: false)
+        notice = ""
+        guard let cue = model.document.cue(id) else { return }
+        cueDraft = cue
+        sceneDraft = model.document.scenes.first { $0.cueIDs.contains(id) }
+            ?? StageCueKit.Scene(id: "", title: "", sceneDescription: "")
+        formToken += 1
+        model.thumbnails.removeValue(forKey: id)
+        model.loadPreview(for: id)
+    }
+
+    private func save() {
+        let before = model.status
+        let wrote = commit(reloadPreview: false)
+        if wrote {
+            notice = "Salvato nello spettacolo."
+        } else if model.status != before {
+            notice = "Salvataggio non riuscito."
+        } else {
+            notice = "Niente da salvare."
         }
     }
 
-    private func duplicateCue() {
-        guard !cueDraft.id.isEmpty else { return }
-        commitCue()
-        var copy = cueDraft
-        copy.id = String(format: "C%03d", model.document.cues.count + 1)
-        copy.title += " copia"
-        model.edit { $0.cues.append(copy) }
-        cueDraft = copy
-        cueID = copy.id
+    @discardableResult
+    private func commit(reloadPreview: Bool) -> Bool {
+        guard !cueDraft.id.isEmpty else { return false }
+        let cueChanged = model.document.cue(cueDraft.id) != cueDraft
+        let sceneChanged = !sceneDraft.id.isEmpty && model.document.scene(sceneDraft.id) != sceneDraft
+        guard cueChanged || sceneChanged else { return false }
+        let cue = cueDraft
+        let scene = sceneDraft
+        let previousFile = model.document.cue(cue.id)?.visual.file
+        model.edit { show in
+            if let index = show.cues.firstIndex(where: { $0.id == cue.id }) {
+                show.cues[index] = cue
+            }
+            if !scene.id.isEmpty, let index = show.scenes.firstIndex(where: { $0.id == scene.id }) {
+                show.scenes[index] = scene
+            }
+        }
+        if reloadPreview || previousFile != cue.visual.file {
+            model.thumbnails.removeValue(forKey: cue.id)
+            model.loadPreview(for: cue.id)
+            model.refreshMediaList()
+        }
+        return model.status == "Salvato nello spettacolo."
     }
 
-    private func confirm(_ text: String, action: @escaping () -> Void) {
+    private func close() {
+        commit(reloadPreview: false)
+        model.dispatch(.setPhase(.preflight))
+    }
+
+    private func revert() {
+        let dirty = model.document.cue(cueDraft.id) != cueDraft
+            || (!sceneDraft.id.isEmpty && model.document.scene(sceneDraft.id) != sceneDraft)
+        if dirty {
+            reload()
+            notice = "Modifiche non salvate annullate."
+            return
+        }
+        model.undo()
+        reload()
+        notice = "Annullato."
+    }
+
+    private func reload() {
+        let id = cueDraft.id
+        if let cue = model.document.cue(id) { cueDraft = cue }
+        if let scene = model.document.scenes.first(where: { $0.cueIDs.contains(id) }) {
+            sceneDraft = scene
+        }
+        formToken += 1
+        model.thumbnails.removeValue(forKey: id)
+        model.loadPreview(for: id)
+    }
+
+    private func pickPicture() {
+        pick(message: "Scegli l’immagine o il video di questo passaggio.", types: [.image, .movie, .mpeg4Movie, .quickTimeMovie]) { url in
+            switch mediaKind(url) {
+            case .image:
+                attachPicture(url, image: true)
+            case .video:
+                attachPicture(url, image: false)
+            default:
+                notice = "Scegli un’immagine o un video."
+            }
+        }
+    }
+
+    private func pickMusic() {
+        pick(message: "Scegli la musica di questo passaggio.", types: [.audio, .mp3, .mpeg4Audio, .wav]) { url in
+            guard mediaKind(url) == .music else {
+                notice = "Scegli una musica."
+                return
+            }
+            guard let stored = model.adoptMedia(from: url) else {
+                notice = "Non riesco a mettere la musica nello spettacolo."
+                return
+            }
+            if let index = cueDraft.audio.firstIndex(where: { $0.channel == .music && $0.action == .play }) {
+                cueDraft.audio[index].file = stored
+                if cueDraft.audio[index].gain == nil { cueDraft.audio[index].gain = 1 }
+            } else {
+                cueDraft.audio.append(AudioAction(channel: .music, action: .play, file: stored, gain: 1, loop: false, fadeSeconds: 0))
+            }
+            wakeIfNeeded()
+            notice = "Musica pronta. Salva nello spettacolo."
+        }
+    }
+
+    private func attachPicture(_ url: URL, image: Bool) {
+        guard let stored = model.adoptMedia(from: url) else {
+            notice = "Non riesco a mettere il file nello spettacolo."
+            return
+        }
+        let wasLoop = cueDraft.visual.endPolicy == .loop
+        let wasVisual = cueDraft.visual.action == .image || cueDraft.visual.action == .video
+        cueDraft.visual.file = stored
+        if image {
+            cueDraft.visual.action = .image
+            cueDraft.visual.endPolicy = .manual
+            cueDraft.visual.gain = 0
+        } else {
+            cueDraft.visual.action = .video
+            if !wasVisual && !wasLoop { cueDraft.visual.endPolicy = .black }
+            if cueDraft.visual.gain == 0 { cueDraft.visual.gain = 1 }
+        }
+        wakeIfNeeded()
+        model.thumbnails.removeValue(forKey: cueDraft.id)
+        let wrote = commit(reloadPreview: true)
+        notice = wrote ? "Immagine pronta, salvata nello spettacolo." : "Salvataggio non riuscito."
+    }
+
+    private func clearPicture() {
+        cueDraft.visual.action = .black
+        cueDraft.visual.file = nil
+        cueDraft.visual.gain = 0
+        cueDraft.visual.endPolicy = .manual
+        model.thumbnails.removeValue(forKey: cueDraft.id)
+        notice = "Immagine tolta. Salva nello spettacolo."
+    }
+
+    private func clearMusic() {
+        cueDraft.audio.removeAll { $0.channel == .music && $0.action == .play }
+        notice = "Musica tolta. Salva nello spettacolo."
+    }
+
+    private func wakeIfNeeded() {
+        if cueDraft.availability == .placeholder {
+            cueDraft.availability = .normal
+            cueDraft.enabled = true
+        }
+    }
+
+    private func enableCue() {
         let alert = NSAlert()
-        alert.messageText = text
-        alert.addButton(withTitle: "Elimina")
+        alert.messageText = "Mettere in scaletta «\(cueDraft.title)»?"
+        alert.informativeText = "Vai potrà mandarlo in onda."
+        alert.addButton(withTitle: "Metti in scaletta")
         alert.addButton(withTitle: "Annulla")
         guard alert.runModal() == .alertFirstButtonReturn else { return }
-        action()
+        if cueDraft.availability == .placeholder, cueDraft.visual.file == nil, !hasMusic {
+            notice = "Prima scegli un’immagine, un video o una musica."
+            return
+        }
+        cueDraft.enabled = true
+        if cueDraft.availability == .placeholder { cueDraft.availability = .normal }
+        notice = "In scaletta. Salva nello spettacolo."
     }
 
-    private func checklistText(_ id: String) -> Binding<String> {
-        Binding(get: { draft.checklist.first { $0.id == id }?.text ?? "" }, set: { value in
-            guard let index = draft.checklist.firstIndex(where: { $0.id == id }) else { return }
-            draft.checklist[index].text = value
-        })
+    private func pick(message: String, types: [UTType], accept: (URL) -> Void) {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.allowedContentTypes = types
+        panel.message = message
+        panel.prompt = "Usa questo"
+        if let root = model.mediaRoot { panel.directoryURL = root }
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        accept(url)
     }
 
-    private func propName(_ id: String) -> Binding<String> {
-        Binding(get: { draft.props.first { $0.id == id }?.name ?? "" }, set: { value in
-            guard let index = draft.props.firstIndex(where: { $0.id == id }) else { return }
-            draft.props[index].name = value
-        })
+    private func mediaKind(_ url: URL) -> MediaKind? {
+        switch url.pathExtension.lowercased() {
+        case "png", "jpg", "jpeg", "heic", "tif", "tiff", "gif", "webp": return .image
+        case "mp4", "mov", "m4v": return .video
+        case "mp3", "wav", "m4a", "aiff", "aif", "aac": return .music
+        default: return nil
+        }
     }
 
-    private func propPhase(_ id: String) -> Binding<PropPhase> {
-        Binding(get: { draft.props.first { $0.id == id }?.phase ?? .prepare }, set: { value in
-            guard let index = draft.props.firstIndex(where: { $0.id == id }) else { return }
-            draft.props[index].phase = value
-        })
-    }
-
-    private func cueMembership(_ id: String) -> Binding<Bool> {
-        Binding(get: { draft.cueIDs.contains(id) }, set: { value in
-            if value {
-                if !draft.cueIDs.contains(id) { draft.cueIDs.append(id) }
-            } else {
-                draft.cueIDs.removeAll { $0 == id }
-            }
-        })
-    }
-
-    private func audioChannel(_ index: Int) -> Binding<AudioChannel> {
-        Binding(get: { cueDraft.audio[index].channel }, set: { cueDraft.audio[index].channel = $0 })
-    }
-
-    private func audioKind(_ index: Int) -> Binding<AudioKind> {
-        Binding(get: { cueDraft.audio[index].action }, set: { cueDraft.audio[index].action = $0 })
-    }
-
-    private enum NewCue { case black, audio }
+    private enum MediaKind { case image, video, music }
 }

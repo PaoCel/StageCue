@@ -24,6 +24,7 @@ final class AppModel {
     var previewRevision = 0
     var previewLive = true
     var thumbnails: [String: NSImage] = [:]
+    var previewMisses: Set<String> = []
     var recent: [String] = []
     var recovered = false
     private(set) var engine = PlaybackEngine()
@@ -130,6 +131,7 @@ final class AppModel {
         switch command {
         case .beginLive:
             sleep.begin()
+            refreshThumbnail()
             log.write("live", cue: session.armedCueID, scene: currentScene?.id)
         case .endShow:
             sleep.end()
@@ -230,7 +232,7 @@ final class AppModel {
         }
         do {
             try ShowStore.saveAtomic(stored, to: showURL)
-            status = "Salvato."
+            status = "Salvato nello spettacolo."
         } catch {
             status = "Salvataggio non riuscito."
         }
@@ -239,6 +241,7 @@ final class AppModel {
     func undo() {
         guard let data = undoStack.popLast(), let loaded = try? ShowStore.load(data: data) else { return }
         stored = loaded
+        saveShow()
         status = "Annullato."
     }
 
@@ -430,22 +433,84 @@ final class AppModel {
     }
 
     func refreshThumbnail() {
-        guard let id = session.armedCueID, let cue = document.cue(id) else { return }
-        guard thumbnails[id] == nil, let file = cue.visual.file ?? cue.audio.first?.file, let root = mediaRoot else { return }
-        guard case .success(let url) = PathResolver.resolve(relative: file, root: root) else { return }
+        guard let id = session.armedCueID else { return }
+        guard thumbnails[id] == nil else { return }
+        loadPreview(for: id)
+    }
+
+    /// Picture for Adesso’s next frame and for the editor. Does not start playback.
+    func loadPreview(for id: String) {
+        guard let cue = document.cue(id) else { return }
+        guard cue.visual.action == .image || cue.visual.action == .video else { return }
+        guard let file = cue.visual.file,
+              let root = mediaRoot,
+              case .success(let url) = PathResolver.resolve(relative: file, root: root) else {
+            previewMisses.insert(id)
+            previewRevision += 1
+            return
+        }
+        previewMisses.remove(id)
+        let action = cue.visual.action
         Task { [weak self] in
             let image: NSImage?
-            if cue.visual.action == .image {
+            if action == .image {
                 image = NSImage(contentsOf: url)
             } else {
                 image = await self?.engine.thumbnail(for: url, at: 1)
             }
             await MainActor.run {
-                if let image, let scaled = image.resized(max: 480) {
-                    self?.thumbnails[id] = scaled
-                    self?.previewRevision += 1
+                guard let self, self.document.cue(id)?.visual.file == file else { return }
+                if let image {
+                    self.thumbnails[id] = image
+                    self.previewMisses.remove(id)
+                } else {
+                    self.previewMisses.insert(id)
+                }
+                self.previewRevision += 1
+            }
+        }
+    }
+
+    /// Keeps a chosen file inside the show folder and returns the name the show stores.
+    /// Nothing on screen should show that name.
+    func adoptMedia(from url: URL) -> String? {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let file = url.standardizedFileURL
+        guard FileManager.default.isReadableFile(atPath: file.path) else { return nil }
+        if let root = mediaRoot?.standardizedFileURL {
+            let prefix = root.path.hasSuffix("/") ? root.path : root.path + "/"
+            if file.path.hasPrefix(prefix) {
+                let relative = String(file.path.dropFirst(prefix.count))
+                if !relative.isEmpty, !relative.hasPrefix("/"), !relative.contains("..") {
+                    return relative
                 }
             }
+        }
+        let base = (mediaRoot ?? showURL?.deletingLastPathComponent().appending(path: "Media") ?? supportDirectory().appending(path: "Media")).standardizedFileURL
+        let folder = base.appending(path: "StageCue", directoryHint: .isDirectory)
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let stem = file.deletingPathExtension().lastPathComponent
+            let ext = file.pathExtension
+            var destination = folder.appending(path: file.lastPathComponent)
+            if FileManager.default.fileExists(atPath: destination.path), destination.path != file.path {
+                destination = folder.appending(path: "\(stem)-\(String(UUID().uuidString.prefix(4))).\(ext)")
+            }
+            if file.path != destination.path {
+                try FileManager.default.copyItem(at: file, to: destination)
+            }
+            if mediaRoot == nil {
+                mediaRoot = base
+                UserDefaults.standard.set(base.path, forKey: rootKey)
+            }
+            let root = (mediaRoot ?? base).standardizedFileURL
+            let prefix = root.path.hasSuffix("/") ? root.path : root.path + "/"
+            let relative = String(destination.standardizedFileURL.path.dropFirst(prefix.count))
+            guard !relative.isEmpty, !relative.contains(".."), !relative.hasPrefix("/") else { return nil }
+            return relative
+        } catch {
+            return nil
         }
     }
 
@@ -492,6 +557,12 @@ final class AppModel {
 
     private func displaysChanged() {
         displays = ScreenRegistry.current()
+        let selectionExists = selectedDisplayID.map { id in
+            displays.contains { $0.id == id && !$0.mirrored }
+        } ?? false
+        if !selectionExists {
+            selectedDisplayID = displays.first { !$0.isMain && !$0.mirrored }?.id
+        }
         guard session.phase == .live || session.phase == .ready else { return }
         guard session.outputArmed, let id = engine.audience.armedDisplayID else { return }
         let stillThere = displays.contains { $0.id == id && !$0.mirrored }
