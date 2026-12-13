@@ -41,6 +41,9 @@ final class AppModel {
 
     enum Desk { case home, show }
 
+    /// Live edit sheet. Playback is left alone, including the opening loop.
+    var parachuteOpen = false
+
     var route: Route {
         if desk == .home { return .home }
         switch session.phase {
@@ -255,7 +258,8 @@ final class AppModel {
     }
 
     func edit(_ body: (inout ShowDocument) -> Void) {
-        guard session.phase == .editing || session.phase == .preflight || session.phase == .ended else {
+        let duringShow = session.phase == .live || session.phase == .ready || session.phase == .fault || session.phase == .suspended
+        if duringShow && !parachuteOpen {
             status = "In spettacolo la scaletta è bloccata."
             return
         }
@@ -265,6 +269,64 @@ final class AppModel {
         }
         body(&document)
         saveShow()
+    }
+
+    /// Adds a blank slide after the one she is editing. Does not touch playback.
+    func insertPassage(after id: String) -> String? {
+        var created: String?
+        edit { show in
+            let newID = self.freshCueID(in: show)
+            let section = show.cue(id)?.section ?? "In serata"
+            let cue = Cue(
+                id: newID,
+                section: section,
+                title: "Nuova slide",
+                trigger: "Quando serve.",
+                enabled: true,
+                availability: .normal,
+                visual: VisualAction(action: .black, endPolicy: .manual, gain: 0, transitionSeconds: 0)
+            )
+            if let index = show.cues.firstIndex(where: { $0.id == id }) {
+                show.cues.insert(cue, at: index + 1)
+            } else {
+                show.cues.append(cue)
+            }
+            if let sceneIndex = show.scenes.firstIndex(where: { $0.cueIDs.contains(id) }) {
+                var scene = show.scenes[sceneIndex]
+                if let at = scene.cueIDs.firstIndex(of: id) {
+                    scene.cueIDs.insert(newID, at: at + 1)
+                } else {
+                    scene.cueIDs.append(newID)
+                }
+                show.scenes[sceneIndex] = scene
+            }
+            created = newID
+        }
+        return created
+    }
+
+    /// Removes a slide that is not on air. The picture and sound already playing stay.
+    func removePassage(_ id: String) -> Bool {
+        if onAirCueID == id {
+            status = "Questa è in onda: non la tolgo."
+            return false
+        }
+        edit { show in
+            show.cues.removeAll { $0.id == id }
+            for index in show.scenes.indices {
+                show.scenes[index].cueIDs.removeAll { $0 == id }
+            }
+        }
+        return true
+    }
+
+    private var onAirCueID: String? {
+        switch session.visual {
+        case .playing(let id), .paused(let id), .held(let id), .loading(let id):
+            return id
+        case .black, .error:
+            return nil
+        }
     }
 
     func chooseMediaRoot() {
@@ -334,17 +396,7 @@ final class AppModel {
         engine.hideTestPattern()
         dispatch(.beginLive(rehearsal: true))
         engine.audience.openPicture()
-        placeDeskBesideAudience()
-    }
-
-    private func placeDeskBesideAudience() {
-        guard let picture = engine.audience.pictureFrame,
-              let desk = NSApp.windows.first(where: { $0.title != "Pubblico" && $0.isVisible }),
-              let visible = (desk.screen ?? NSScreen.main)?.visibleFrame,
-              picture.minX > visible.minX + 480 else { return }
-        let width = picture.minX - visible.minX - 16
-        desk.setFrame(NSRect(x: visible.minX + 8, y: visible.minY + 8, width: width, height: visible.height - 16), display: true)
-        desk.orderFront(nil)
+        NSApp.windows.first { $0.title != "Pubblico" && $0.isVisible }?.orderFront(nil)
     }
 
     func confirmAudioReady() {

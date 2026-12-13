@@ -68,6 +68,32 @@
       "audio": []
     },
     {
+      "id": "B016",
+      "section": "Ingresso del coro",
+      "title": "Ingresso del coro",
+      "trigger": "Dopo la preghiera, il coro entra.",
+      "stopHint": "Fine del ballo.",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Sottofondo dell'ingresso. Si ripete fino al Vai successivo. Lo schermo resta nero.",
+      "visual": {
+        "action": "black",
+        "endPolicy": "manual",
+        "gain": 0,
+        "transitionSeconds": 0
+      },
+      "audio": [
+        {
+          "channel": "music",
+          "action": "play",
+          "file": "B016_sottofondo-ingresso-coro_10min.mp3",
+          "gain": 1,
+          "loop": true,
+          "fadeSeconds": 0
+        }
+      ]
+    },
+    {
       "id": "P020",
       "section": "Preludio",
       "title": "Alberi e presepi",
@@ -237,18 +263,18 @@
     {
       "id": "P090",
       "section": "3 · I’ll Be Home for Christmas",
-      "title": "Camino acceso",
+      "title": "I'll Be Home for Christmas",
       "trigger": "…nei luoghi più lontani dalla propria casa. (Intro del brano)",
       "stopHint": "Fine del brano, P100.",
       "enabled": true,
       "availability": "normal",
       "notes": "",
       "visual": {
-        "action": "image",
-        "endPolicy": "manual",
-        "gain": 0,
+        "action": "video",
+        "endPolicy": "hold",
+        "gain": 1,
         "transitionSeconds": 0,
-        "file": "P090_camino-acceso.png"
+        "file": "P090_ill-be-home.mp4"
       },
       "audio": []
     },
@@ -275,21 +301,30 @@
     {
       "id": "P110",
       "section": "Re Magi",
-      "title": "Stella dei Magi",
+      "title": "Marcia dei Re Magi",
       "trigger": "Attacco della musica, entrano i Re Magi.",
       "stopHint": "Re Magi e bambini escono dalla sala.",
-      "enabled": false,
-      "availability": "optional",
-      "notes": "",
+      "enabled": true,
+      "availability": "normal",
+      "notes": "Parte la marcia quando si preme questo passaggio. Il video della stella resta spento.",
       "visual": {
-        "action": "video",
-        "endPolicy": "black",
+        "action": "black",
+        "endPolicy": "manual",
         "gain": 0,
         "transitionSeconds": 0,
-        "file": "FACOLTATIVI (solo se confermati)/P110_OPZ_stella_magi_DA-CONFERMARE.mp4",
-        "durationHintSeconds": 240
+        "durationHintSeconds": 240,
+        "backupFile": "FACOLTATIVI (solo se confermati)/P110_OPZ_stella_magi_DA-CONFERMARE.mp4"
       },
-      "audio": []
+      "audio": [
+        {
+          "channel": "music",
+          "action": "play",
+          "file": "P110_march-three-kings.mp3",
+          "gain": 1,
+          "loop": false,
+          "fadeSeconds": 0
+        }
+      ]
     },
     {
       "id": "B110",
@@ -576,12 +611,12 @@
     {
       "id": "P210",
       "section": "Finale · Venite fedeli",
-      "title": "Base musicale su nero",
+      "title": "Venite fedeli",
       "trigger": "Inizia la base della melodia di Venite fedeli.",
       "stopHint": "",
       "enabled": true,
-      "availability": "proposal",
-      "notes": "Base sintetica in Sol maggiore: verificare con pianista. Default v3: usare solo se non disponibile alternativa e dopo prova; disabilitare se dal vivo.",
+      "availability": "normal",
+      "notes": "Base orchestrale. Parte quando si preme questo passaggio.",
       "visual": {
         "action": "black",
         "endPolicy": "manual",
@@ -592,9 +627,8 @@
         {
           "channel": "music",
           "action": "play",
-          "file": "P210_base-musicale-venite-fedeli_PROPOSTA.mp3",
+          "file": "P210_venite-fedeli-base-orchestrale.mp3",
           "gain": 1,
-          "durationHintSeconds": 154,
           "loop": false,
           "fadeSeconds": 0
         }
@@ -616,7 +650,13 @@
         "transitionSeconds": 0,
         "file": "P211_venite-fedeli_strofa-1.png"
       },
-      "audio": []
+      "audio": [
+        {
+          "channel": "music",
+          "action": "keep",
+          "fadeSeconds": 0
+        }
+      ]
     },
     {
       "id": "P212",
@@ -634,7 +674,13 @@
         "transitionSeconds": 0,
         "file": "P212_venite-fedeli_strofa-2.png"
       },
-      "audio": []
+      "audio": [
+        {
+          "channel": "music",
+          "action": "keep",
+          "fadeSeconds": 0
+        }
+      ]
     },
     {
       "id": "P213",
@@ -652,7 +698,13 @@
         "transitionSeconds": 0,
         "file": "P213_venite-fedeli_strofa-3.png"
       },
-      "audio": []
+      "audio": [
+        {
+          "channel": "music",
+          "action": "keep",
+          "fadeSeconds": 0
+        }
+      ]
     },
     {
       "id": "B213",
@@ -860,9 +912,11 @@
           "assignee": null
         }
       ],
-      "startSignal": "Dopo la preghiera.",
+      "startSignal": "Dopo la preghiera, il coro entra.",
       "endSignal": "Fine del ballo.",
-      "cueIDs": [],
+      "cueIDs": [
+        "B016"
+      ],
       "needsConfirmation": true,
       "confirmationNote": "Ordine: il tecnico v3 mette questo ballo (19:35) prima di «Natal Natal» (19:40). Il copione originale elenca «Natal Natal» prima del ballo. Qui si segue il tecnico v3.",
       "sources": [
@@ -1394,8 +1448,8 @@
         },
         {
           "id": "S13-p110",
-          "text": "P110 spento di default.",
-          "needsConfirmation": true,
+          "text": "Video della stella spento. Parte la marcia.",
+          "needsConfirmation": false,
           "assignee": null
         }
       ],
@@ -1406,7 +1460,7 @@
         "B110"
       ],
       "needsConfirmation": true,
-      "confirmationNote": "Uscita diversa tra tecnico e originale. P110 spento di default. La musica è dal vivo, decisione ancora aperta nel tecnico.",
+      "confirmationNote": "La marcia dei Re Magi parte con questo passaggio. Il video della stella resta spento.",
       "sources": [
         "copione tecnico v3",
         "copione originale"
@@ -1702,7 +1756,7 @@
     {
       "id": "S21",
       "title": "Venite fedeli",
-      "description": "Tutti, lentamente. Silvia si gira verso il pubblico. Corteo: narratori sul palco, Fiocchi di neve, Maria e Giuseppe vicino all'albero, Re Magi da metà sala, bambini che lasciano gli scrigni davanti alla mangiatoia. La base P210 è una proposta.",
+      "description": "Tutti, lentamente. Silvia si gira verso il pubblico. Corteo: narratori sul palco, Fiocchi di neve, Maria e Giuseppe vicino all'albero, Re Magi da metà sala, bambini che lasciano gli scrigni davanti alla mangiatoia. La base orchestrale parte con questo passaggio.",
       "indicativeTime": "20:55",
       "estimatedDurationSeconds": null,
       "durationNote": "Lentamente. La base proposta dura 2:34; la durata di scena non è un solo numero.",
@@ -1757,8 +1811,8 @@
       "checklist": [
         {
           "id": "S21-base",
-          "text": "P210 solo se non c'è il pianista dal vivo.",
-          "needsConfirmation": true,
+          "text": "Parte la base orchestrale di Venite fedeli.",
+          "needsConfirmation": false,
           "assignee": null
         },
         {
@@ -1768,7 +1822,7 @@
           "assignee": null
         }
       ],
-      "startSignal": "Attacco di Venite fedeli. La base, se si usa, parte prima della prima slide.",
+      "startSignal": "Attacco di Venite fedeli. La base orchestrale parte prima della prima slide.",
       "endSignal": "Fine della terza strofa: nero e, se la base è accesa, sfumatura.",
       "cueIDs": [
         "P210",
@@ -1778,7 +1832,7 @@
         "B213"
       ],
       "needsConfirmation": true,
-      "confirmationNote": "Se il pianista suona dal vivo, spegnere P210. Tonalità proposta Sol maggiore, non confermata in sala. L'originale dice anche karaoke e luci del coro che si spengono: il tecnico v3 tiene le slide.",
+      "confirmationNote": "La base orchestrale di Venite fedeli parte con questo passaggio.",
       "sources": [
         "copione tecnico v3",
         "copione originale"

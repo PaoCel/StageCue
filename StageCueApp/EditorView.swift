@@ -34,7 +34,7 @@ struct EditorView: View {
                     .buttonStyle(.plain)
                     .foregroundStyle(Booth.muted)
                 BoothButton(title: "Salva nello spettacolo", prominent: true) { save() }
-                Button("Torna alla preparazione") { close() }
+                Button(model.parachuteOpen ? "Torna al banco" : "Torna alla preparazione") { close() }
                     .buttonStyle(.plain)
                     .foregroundStyle(Booth.ink)
             }
@@ -260,6 +260,12 @@ struct EditorView: View {
                     .foregroundStyle(Booth.ink)
             }
             Spacer()
+            Button("Nuova slide dopo questa") { addSlide() }
+                .buttonStyle(.plain)
+                .foregroundStyle(Booth.ink)
+            Button("Togli questa slide") { removeSlide() }
+                .buttonStyle(.plain)
+                .foregroundStyle(Booth.muted)
         }
     }
 
@@ -335,7 +341,27 @@ struct EditorView: View {
 
     private func close() {
         commit(reloadPreview: false)
-        model.dispatch(.setPhase(.preflight))
+        if model.parachuteOpen {
+            model.parachuteOpen = false
+        } else {
+            model.dispatch(.setPhase(.preflight))
+        }
+    }
+
+    private func addSlide() {
+        guard let id = model.insertPassage(after: cueDraft.id) else { return }
+        select(id)
+        notice = "Slide aggiunta. Quello che è in onda non si è fermato."
+    }
+
+    private func removeSlide() {
+        let id = cueDraft.id
+        guard model.removePassage(id) else {
+            notice = model.status
+            return
+        }
+        select(model.document.cues.first?.id)
+        notice = "Slide tolta. Quello che è in onda non si è fermato."
     }
 
     private func revert() {

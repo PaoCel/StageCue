@@ -296,6 +296,9 @@ public final class PlaybackEngine {
             musicEnvelope = 1
             musicPlayer?.play()
         }
+        if !cue.audio.contains(where: { $0.channel == .music }) {
+            stopChannel(.music)
+        }
         if let player = prepared.effectPlayer {
             stopChannel(.effect)
             effectPlayer = player

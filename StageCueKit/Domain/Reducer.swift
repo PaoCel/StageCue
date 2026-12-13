@@ -125,6 +125,7 @@ public enum SessionCommand: Equatable, Sendable {
     case stopAll
     case stopAudio
     case togglePause
+    case previousSlide
     case replay
     case commitSucceeded(UUID)
     case commitFailed(UUID, String)
@@ -251,6 +252,22 @@ public enum ShowReducer {
                 state.statusMessage = "Nessun video da mettere in pausa."
                 return ReduceResult(session: state)
             }
+
+        case .previousSlide:
+            let current = Self.onAirCueID(state.visual) ?? state.lastExecutedCueID
+            guard let current, let index = show.cues.firstIndex(where: { $0.id == current }) else {
+                state.statusMessage = "Non c'è una slide prima."
+                return ReduceResult(session: state)
+            }
+            guard let previous = show.cues[..<index].last(where: { cue in
+                cue.enabled && cue.availability != .placeholder && (cue.visual.action == .image || cue.visual.action == .video)
+            }) else {
+                state.statusMessage = "Non c'è una slide prima."
+                return ReduceResult(session: state)
+            }
+            state.selectedCueID = previous.id
+            state.armedCueID = previous.id
+            return go(show: show, state: &state, token: token)
 
         case .replay:
             guard let id = state.lastExecutedCueID, show.cue(id) != nil else {
@@ -543,6 +560,9 @@ public enum ShowReducer {
                 case .effect: state.effect = .fading(cueID: cue.id)
                 }
             }
+        }
+        if !cue.audio.contains(where: { $0.channel == .music }) {
+            state.music = .idle
         }
     }
 }

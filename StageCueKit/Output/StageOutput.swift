@@ -70,17 +70,11 @@ public final class AudienceWindowController {
 
     public init() {}
 
-    /// Borderless program window she can share by itself. Not a shielded window:
-    /// those never appear in the window picker.
+    /// Ordinary window: title bar, traffic lights, and the green fullscreen button.
     public func openPicture() {
         let window = self.window ?? makeWindow()
         self.window = window
-        window.title = "Pubblico"
-        window.level = .normal
-        window.sharingType = .readOnly
-        window.collectionBehavior = [.canJoinAllSpaces]
-        window.isExcludedFromWindowsMenu = false
-        window.hidesOnDeactivate = false
+        prepareOrdinary(window)
         window.setFrame(Self.pictureFrame(), display: true)
         window.orderFrontRegardless()
     }
@@ -100,7 +94,8 @@ public final class AudienceWindowController {
         }
         let window = self.window ?? makeWindow()
         self.window = window
-        window.setFrame(screen.frame, display: true)
+        prepareOrdinary(window)
+        window.setFrame(Self.pictureFrame(on: screen), display: true)
         canvas.showBlack()
         window.orderFrontRegardless()
         armedDisplayID = displayID
@@ -119,40 +114,53 @@ public final class AudienceWindowController {
 
     private func makeWindow() -> NSWindow {
         let window = NSWindow(
-            contentRect: .zero,
-            styleMask: [.borderless],
+            contentRect: NSRect(origin: .zero, size: Self.pictureSize),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
         )
-        window.isOpaque = true
-        window.backgroundColor = .black
-        window.hasShadow = false
-        window.level = .normal
-        window.sharingType = .readOnly
-        window.collectionBehavior = [.canJoinAllSpaces]
-        window.hidesOnDeactivate = false
-        window.isExcludedFromWindowsMenu = false
         window.isReleasedWhenClosed = false
         window.contentView = canvas
-        window.title = "Pubblico"
+        prepareOrdinary(window)
         return window
     }
 
-    /// Fullscreen on a real second display. On this Mac, a 16:9 window that leaves the desk free.
+    private func prepareOrdinary(_ window: NSWindow) {
+        window.title = "Pubblico"
+        window.level = .normal
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        window.titlebarAppearsTransparent = false
+        window.titleVisibility = .visible
+        window.sharingType = .readOnly
+        window.collectionBehavior = [.managed, .participatesInCycle, .fullScreenPrimary]
+        window.isExcludedFromWindowsMenu = false
+        window.hidesOnDeactivate = false
+        window.isMovable = true
+        window.isMovableByWindowBackground = false
+        window.hasShadow = true
+        window.isOpaque = true
+        window.backgroundColor = .black
+        window.minSize = NSSize(width: 640, height: 360)
+        window.standardWindowButton(.closeButton)?.isHidden = false
+        window.standardWindowButton(.miniaturizeButton)?.isHidden = false
+        window.standardWindowButton(.zoomButton)?.isHidden = false
+    }
+
+    /// 720p. The projector rejects any other size.
+    private static let pictureSize = NSSize(width: 1280, height: 720)
+
     private static func pictureFrame() -> NSRect {
-        if let external = NSScreen.screens.first(where: { screen in
-            guard screen != NSScreen.main,
-                  let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber else { return false }
-            return CGDisplayIsInMirrorSet(number.uint32Value) == 0
-        }) {
-            return external.frame
+        pictureFrame(on: NSScreen.main ?? NSScreen.screens.first)
+    }
+
+    private static func pictureFrame(on screen: NSScreen?) -> NSRect {
+        let size = pictureSize
+        guard let visible = screen?.visibleFrame else {
+            return NSRect(origin: .zero, size: size)
         }
-        guard let visible = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame else {
-            return NSRect(x: 40, y: 40, width: 960, height: 540)
-        }
-        let width = min(880, visible.width * 0.46)
-        let height = (width * 9 / 16).rounded(.down)
-        return NSRect(x: visible.maxX - width - 12, y: visible.minY + 12, width: width, height: height)
+        let x = visible.maxX - size.width - 8
+        let y = visible.midY - size.height / 2
+        return NSRect(x: x, y: y, width: size.width, height: size.height)
     }
 }
 
@@ -189,40 +197,48 @@ public final class StageCanvasView: NSView {
 
     public func show(player: AVPlayer?) {
         pattern.isHidden = true
-        playerLayer.player = nil
-        playerLayer.isHidden = true
-        guard let player else {
-            frames.stop()
-            imageLayer.contents = nil
-            return
-        }
-        frames.start(player: player, layer: imageLayer)
+        frames.stop()
+        imageLayer.contents = nil
+        playerLayer.isHidden = player == nil
+        playerLayer.player = player
     }
 
     public func show(image: NSImage?) {
         pattern.isHidden = true
         frames.stop()
         playerLayer.player = nil
-        imageLayer.contents = image
+        playerLayer.isHidden = true
+        imageLayer.isHidden = false
+        imageLayer.contentsScale = window?.backingScaleFactor ?? 2
+        imageLayer.contents = cgImage(from: image)
     }
 
     public func showBlack() {
         pattern.isHidden = true
         frames.stop()
         playerLayer.player = nil
+        playerLayer.isHidden = true
         imageLayer.contents = nil
     }
 
     public func showTestPattern() {
         frames.stop()
         playerLayer.player = nil
+        playerLayer.isHidden = true
         imageLayer.contents = nil
         pattern.isHidden = false
         pattern.needsDisplay = true
     }
 
-    public override func mouseEntered(with event: NSEvent) { NSCursor.hide() }
-    public override func mouseExited(with event: NSEvent) { NSCursor.unhide() }
+    /// A sublayer does not draw an NSImage. The video layer sits above it and stays black after a clip.
+    private func cgImage(from image: NSImage?) -> CGImage? {
+        guard let image, image.isValid, image.size.width > 0, image.size.height > 0 else { return nil }
+        var rect = NSRect(origin: .zero, size: image.size)
+        return image.cgImage(forProposedRect: &rect, context: nil, hints: nil)
+    }
+
+    public override func mouseEntered(with event: NSEvent) {}
+    public override func mouseExited(with event: NSEvent) {}
 }
 
 /// Draws video into the window layer. A bare AVPlayerLayer stays black in a shared window.

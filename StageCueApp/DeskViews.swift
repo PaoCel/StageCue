@@ -15,6 +15,11 @@ struct RootView: View {
             case .live: LiveConsoleView()
             }
         }
+        .overlay {
+            if model.parachuteOpen, model.route == .live {
+                EditorView()
+            }
+        }
         .frame(minWidth: 1024, minHeight: 650)
         .background(Booth.background)
         .foregroundStyle(Booth.ink)
@@ -515,6 +520,13 @@ struct LiveConsoleView: View {
         VStack(spacing: 12) {
             HStack(spacing: 22) {
                 quiet("Nero", help: "Immagine nera. La musica indipendente resta.") { model.dispatch(.black) }
+                Button(model.session.videoPaused ? "Riprendi" : "Pausa") { model.dispatch(.togglePause) }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Booth.amber)
+                    .foregroundStyle(.black)
+                    .font(.body.weight(.bold))
+                    .fixedSize()
+                    .help("Pausa il filmato. Un altro tocco lo riprende.")
                 quiet("Ferma musica", help: "Ferma musica ed effetti. L’immagine resta.") { model.dispatch(.stopAudio) }
                 quiet(
                     model.session.muted ? "Riaccendi volume" : "Spegni volume",
@@ -529,14 +541,19 @@ struct LiveConsoleView: View {
                     .help("Nero e silenzio. Non avanza e non cambia scena.")
             }
             HStack(spacing: 16) {
+                Button("Cambia slide") { model.parachuteOpen = true }
+                    .buttonStyle(.bordered)
+                    .font(.body.weight(.bold))
+                    .fixedSize()
+                    .help("Cambia, togli o aggiungi una slide o una musica. Quello che è già in onda non si ferma.")
+                Button("Slide prima") { model.dispatch(.previousSlide) }
+                    .buttonStyle(.bordered)
+                    .font(.body.weight(.bold))
+                    .fixedSize()
+                    .help("Torna subito alla slide precedente.")
                 prominent
                 Spacer(minLength: 12)
                 VolumeSlider()
-                Button(model.session.videoPaused ? "Riprendi" : "Pausa") { model.dispatch(.togglePause) }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Booth.muted)
-                    .fixedSize()
-                    .help("Mette in pausa solo il filmato.")
                 Menu {
                     Button("Salta") { model.dispatch(.skipArmed) }
                     Button("Ripeti") { model.dispatch(.replay) }
@@ -634,7 +651,13 @@ struct CueRow: View {
             .background(selected ? Booth.raised : Color.clear)
         }
         .buttonStyle(.plain)
+        .simultaneousGesture(TapGesture(count: 2).onEnded {
+            guard !onAir else { return }
+            model.dispatch(.arm(cue.id))
+            model.dispatch(.go)
+        })
         .accessibilityLabel("\(cue.title), \(mark)")
+        .help("Doppio clic manda in onda questa slide.")
         .opacity(cue.enabled && cue.availability != .placeholder ? 1 : 0.38)
     }
 
